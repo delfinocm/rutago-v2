@@ -278,8 +278,11 @@
     .mini-icon-btn.del { color: var(--danger); background: #fff5f5; border-color: #fecaca; }
 
     .stop-actions {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+      display: grid; grid-template-columns: 0.72fr 1fr 1.28fr 0.9fr; gap: 5px;
       margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9;
+    }
+    .stop-actions .btn-sm {
+      padding: 8px 4px; font-size: 12px; gap: 4px; white-space: nowrap;
     }
 
     /* CLIENTS */
@@ -1534,6 +1537,11 @@
             metaHtml = `<div class="stop-meta">${parts.join('')}</div>`;
           }
 
+          const cleanTel = (stop.phone || '').replace(/[^\d+]/g, '');
+          const callBtnHtml = cleanTel
+            ? `<a class="btn btn-outline btn-sm" href="tel:${escapeHtml(cleanTel)}">📞 Llamar</a>`
+            : `<button type="button" class="btn btn-outline btn-sm" data-act="call-empty" data-id="${stop.id}" style="opacity:0.45;">📞 Llamar</button>`;
+
           return `
             <div class="stop-card">
               <div class="stop-top">
@@ -1559,7 +1567,11 @@
               </div>
               <div class="stop-actions">
                 <a class="btn btn-outline btn-sm" target="_blank" rel="noopener"
-                   href="https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}&travelmode=driving">🗺️ Ir</a>
+                   href="https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}&travelmode=driving">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="#0284c7" aria-hidden="true"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+                  Ir
+                </a>
+                ${callBtnHtml}
                 <button type="button" class="btn btn-wa btn-sm" data-act="wa" data-id="${stop.id}">💬 WhatsApp</button>
                 <button type="button" class="btn btn-soft btn-sm" data-act="done" data-id="${stop.id}">✅ Listo</button>
               </div>
@@ -1772,6 +1784,8 @@
         saveState();
         renderRoute();
         renderMap();
+      } else if (act === 'call-empty') {
+        toast('Esta parada no tiene teléfono. Edítala para agregarlo.');
       } else if (act === 'wa') {
         openWhatsApp(stop);
       } else if (act === 'done') {
