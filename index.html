@@ -16,6 +16,8 @@
       --primary: #0f766e;
       --primary-dark: #115e59;
       --primary-soft: #ccfbf1;
+      --nav-blue: #1a73e8;
+      --nav-blue-dark: #1557b0;
       --accent: #f59e0b;
       --accent-soft: #fef3c7;
       --purple: #6d28d9;
@@ -155,6 +157,12 @@
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
+    .btn-nav {
+      background: var(--nav-blue); color: #fff;
+      font-weight: 800; letter-spacing: 0.2px;
+      box-shadow: 0 2px 6px rgba(26, 115, 232, 0.32);
+    }
+    .btn-nav:hover { background: var(--nav-blue-dark); }
     .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-amber { background: var(--accent); color: #fff; }
@@ -291,12 +299,15 @@
 
     .stop-actions {
       display: grid;
-      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr) minmax(0, 1.28fr) minmax(0, 0.9fr);
-      gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 0.98fr) minmax(0, 1.22fr) minmax(0, 0.85fr);
+      gap: 5px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9;
     }
     .stop-actions .btn-sm {
-      padding: 8px 3px; font-size: 11.5px; gap: 3px; white-space: nowrap;
+      padding: 8px 3px; font-size: 11.5px; gap: 4px; white-space: nowrap;
       min-width: 0; overflow: hidden;
+    }
+    .stop-actions .btn-nav {
+      font-size: 12.5px;
     }
 
     /* CLIENTS */
@@ -599,7 +610,7 @@
       <div class="card">
         <div class="version-row">
           <div>
-            <strong style="font-size:14px;">RutaGo v2.3</strong>
+            <strong style="font-size:14px;">RutaGo v2.4</strong>
             <div class="help-text" style="margin-top:2px;">Actualizaciones controladas sin perder tu ruta.</div>
           </div>
           <button type="button" class="btn btn-outline btn-sm" id="btn-check-update">🔄 Buscar</button>
@@ -1621,9 +1632,9 @@
                 </div>
               </div>
               <div class="stop-actions">
-                <a class="btn btn-outline btn-sm" target="_blank" rel="noopener"
+                <a class="btn btn-nav btn-sm" target="_blank" rel="noopener"
                    href="https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}&travelmode=driving">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="#0284c7" aria-hidden="true"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#ffffff" style="flex-shrink:0;" aria-hidden="true"><path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/></svg>
                   Ir
                 </a>
                 ${callBtnHtml}
