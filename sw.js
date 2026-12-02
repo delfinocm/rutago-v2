@@ -1,4 +1,4 @@
-const APP_VERSION = '2.3';
+const APP_VERSION = '2.4';
 const CACHE_NAME = `rutago-v2-cache-${APP_VERSION}`;
 const ASSETS = [
   '/rutago-v2/',
@@ -22,7 +22,6 @@ self.addEventListener('install', (event) => {
       )
     )
   );
-  // Espera confirmación del usuario ("Actualizar") antes de activarse
 });
 
 self.addEventListener('message', (event) => {
