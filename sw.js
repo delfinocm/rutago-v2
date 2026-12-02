@@ -1,9 +1,10 @@
-const CACHE_NAME = 'rutago-v2-cache-1';
+const CACHE_NAME = 'rutago-v2-cache-2';
 const ASSETS = [
   '/rutago-v2/',
   '/rutago-v2/index.html',
   '/rutago-v2/manifest.json',
-  '/rutago-v2/icon.svg'
+  '/rutago-v2/icon.svg',
+  '/rutago-v2/icon.png'
 ];
 
 self.addEventListener('install', (event) => {
