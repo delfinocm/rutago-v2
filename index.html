@@ -138,7 +138,7 @@
     .schedule-box {
       display: none; margin: -2px 0 10px; padding: 8px 10px;
       background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
-      width: 100%; max-width: 100%;
+      width: 100%; max-width: 100%; overflow: hidden;
     }
     .schedule-box.show { display: block; }
     .schedule-box label { margin-bottom: 4px; font-size: 12px; color: var(--muted); }
@@ -391,6 +391,37 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* UPDATE BANNER */
+    .update-banner {
+      position: fixed;
+      top: calc(60px + env(safe-area-inset-top));
+      left: 12px; right: 12px;
+      max-width: 696px; margin: 0 auto;
+      z-index: 95;
+      background: #0f172a; color: #fff;
+      border-radius: 13px; padding: 10px 12px;
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.32);
+    }
+    .update-banner.show { display: flex; }
+    .update-banner-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-upd-later {
+      border: 1px solid rgba(255, 255, 255, 0.28); background: transparent;
+      color: #cbd5e1; border-radius: 8px; padding: 6px 9px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-upd-now {
+      border: none; background: var(--accent); color: #fff;
+      border-radius: 8px; padding: 6px 11px;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-upd-now:disabled { opacity: 0.65; }
+
+    .version-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
   </style>
 </head>
 <body>
@@ -564,6 +595,16 @@
         </div>
         <input type="file" id="import-file" accept=".json,application/json" style="display:none;" />
       </div>
+
+      <div class="card">
+        <div class="version-row">
+          <div>
+            <strong style="font-size:14px;">RutaGo v2.3</strong>
+            <div class="help-text" style="margin-top:2px;">Actualizaciones controladas sin perder tu ruta.</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-check-update">🔄 Buscar</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -634,6 +675,14 @@
   </nav>
 
   <div class="toast" id="toast"></div>
+
+  <div class="update-banner" id="update-banner" role="alert">
+    <span>✨ Nueva versión lista</span>
+    <div class="update-banner-btns">
+      <button type="button" class="btn-upd-later" id="btn-upd-later">Más tarde</button>
+      <button type="button" class="btn-upd-now" id="btn-upd-now">Actualizar</button>
+    </div>
+  </div>
 
   <script>
     const STORAGE_KEY = 'rutago_v2_state';
@@ -2066,9 +2115,105 @@
       document.getElementById('clear-home-input')
     );
 
+    /* ==================== ACTUALIZACIONES CONTROLADAS (PWA) ==================== */
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+      let swReg = null;
+      let waitingWorker = null;
+      let updateDismissed = false;
+      let userRequestedUpdate = false;
+      let reloading = false;
+
+      const banner = document.getElementById('update-banner');
+      const btnNow = document.getElementById('btn-upd-now');
+      const btnLater = document.getElementById('btn-upd-later');
+      const btnCheck = document.getElementById('btn-check-update');
+
+      function showUpdateBanner(worker, forceShow = false) {
+        waitingWorker = worker;
+        if (forceShow) updateDismissed = false;
+        if (!updateDismissed) banner.classList.add('show');
+      }
+
+      btnLater.addEventListener('click', () => {
+        updateDismissed = true;
+        banner.classList.remove('show');
+        toast('Puedes actualizar después desde Ajustes.');
+      });
+
+      btnNow.addEventListener('click', () => {
+        if (!waitingWorker) return;
+        userRequestedUpdate = true;
+        btnNow.disabled = true;
+        btnNow.textContent = 'Actualizando...';
+        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        setTimeout(() => {
+          if (!reloading) {
+            reloading = true;
+            location.reload();
+          }
+        }, 2500);
+      });
+
+      btnCheck.addEventListener('click', async () => {
+        if (waitingWorker) {
+          showUpdateBanner(waitingWorker, true);
+          toast('✨ Hay una actualización lista arriba.');
+          return;
+        }
+        if (!swReg) {
+          toast('Intenta de nuevo en unos segundos.');
+          return;
+        }
+        btnCheck.disabled = true;
+        toast('Buscando actualizaciones...');
+        try {
+          await swReg.update();
+          setTimeout(() => {
+            if (swReg.waiting) {
+              showUpdateBanner(swReg.waiting, true);
+            } else if (!swReg.installing) {
+              toast('✅ Ya tienes la versión más reciente.');
+            }
+            btnCheck.disabled = false;
+          }, 900);
+        } catch (e) {
+          btnCheck.disabled = false;
+          toast('No se pudo verificar (revisa tu conexión).');
+        }
+      });
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!userRequestedUpdate || reloading) return;
+        reloading = true;
+        location.reload();
+      });
+
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+        swReg = reg;
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          showUpdateBanner(reg.waiting);
+        }
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              showUpdateBanner(newWorker);
+            }
+          });
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            reg.update().catch(() => {});
+          }
+        });
+      }).catch(() => {});
+    } else {
+      document.getElementById('btn-check-update').addEventListener('click', () => {
+        location.reload();
+      });
     }
+
     renderAll();
     loadGoogleMaps();
   </script>
