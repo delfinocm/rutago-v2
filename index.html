@@ -10,7 +10,7 @@
   <title>RutaGo v2 — Entregas</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <style>
     :root {
       --primary: #0f766e;
@@ -34,40 +34,46 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+    html {
+      -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
+    }
+
     html, body {
-      margin: 0; padding: 0; min-height: 100%;
+      margin: 0; padding: 0; min-height: 100%; width: 100%; max-width: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg); color: var(--text);
       overscroll-behavior-y: none;
+      overflow-x: clip;
     }
 
     body {
       display: flex; flex-direction: column;
-      padding-top: env(safe-area-inset-top);
     }
 
     /* HEADER */
     header {
       position: sticky; top: 0; z-index: 30;
+      width: 100%; max-width: 100%;
       background: var(--primary); color: #fff;
-      padding: 10px 14px;
-      display: flex; align-items: center; justify-content: space-between;
+      padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; min-width: 0; }
     .v2-badge {
       background: var(--accent); color: #fff;
       font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.3px; flex-shrink: 0;
     }
-    .header-stats { text-align: right; font-size: 12px; line-height: 1.3; opacity: 0.96; }
+    .header-stats { text-align: right; font-size: 12px; line-height: 1.3; opacity: 0.96; flex-shrink: 0; }
     .header-stats strong { display: block; font-size: 13px; }
 
     /* VIEWS */
-    .view { display: none; flex: 1; }
+    .view { display: none; flex: 1; width: 100%; max-width: 100%; }
     .view.active { display: block; }
     .container {
-      padding: 12px 12px calc(104px + env(safe-area-inset-bottom));
+      padding: 12px max(14px, env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
       max-width: 720px; width: 100%; margin: 0 auto;
     }
 
@@ -97,6 +103,7 @@
       background: var(--card); border-radius: var(--radius);
       padding: 14px; margin-bottom: 12px;
       box-shadow: var(--shadow); border: 1px solid var(--border);
+      width: 100%; max-width: 100%;
     }
     .card h3 { margin: 0 0 10px; font-size: 16px; display: flex; align-items: center; gap: 6px; }
 
@@ -104,16 +111,16 @@
     .planner-card { padding: 12px; }
     .planner-row {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+      gap: 6px; flex-wrap: wrap; margin-bottom: 10px;
     }
     .planner-row:last-child { margin-bottom: 0; }
     .seg-group {
       display: inline-flex; background: #f1f5f9; padding: 3px;
-      border-radius: 10px; border: 1px solid var(--border);
+      border-radius: 10px; border: 1px solid var(--border); max-width: 100%;
     }
     .seg-btn {
       border: none; background: transparent; color: var(--muted);
-      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      padding: 6px 9px; border-radius: 8px; font-size: 12px; font-weight: 700;
       cursor: pointer; transition: 0.15s; white-space: nowrap;
     }
     .seg-btn.active {
@@ -131,6 +138,7 @@
     .schedule-box {
       display: none; margin: -2px 0 10px; padding: 8px 10px;
       background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      width: 100%; max-width: 100%;
     }
     .schedule-box.show { display: block; }
     .schedule-box label { margin-bottom: 4px; font-size: 12px; color: var(--muted); }
@@ -155,7 +163,7 @@
     .btn-sm { padding: 7px 10px; font-size: 12.5px; border-radius: 9px; }
     .btn-block { width: 100%; }
 
-    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
     .dirty-banner {
       display: none; margin-top: 8px;
     }
@@ -166,25 +174,28 @@
       display: none; background: #ecfeff; border: 1px solid #a5f3fc;
       color: #155e75; border-radius: 12px; padding: 10px 12px;
       margin-bottom: 12px; font-size: 12.5px; line-height: 1.45;
+      word-break: break-word;
     }
     .route-summary.show { display: block; }
     .route-summary strong { color: #0f172a; }
 
-    /* INPUTS */
+    /* INPUTS (16px EVITA ZOOM AUTOMÁTICO EN SAFARI iOS) */
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #334155; }
     input[type="text"], input[type="tel"], input[type="password"], input[type="number"],
     input[type="datetime-local"], textarea, select {
-      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border);
-      border-radius: 11px; font-size: 15px; font-family: inherit;
+      width: 100%; max-width: 100%; min-width: 0;
+      padding: 11px 12px; border: 1.5px solid var(--border);
+      border-radius: 11px; font-size: 16px; font-family: inherit;
       background: #fff; color: var(--text); outline: none;
     }
+    input[type="datetime-local"] { display: block; -webkit-appearance: none; }
     input:focus, textarea:focus, select:focus { border-color: var(--primary); }
     textarea { resize: vertical; min-height: 76px; }
     .field { margin-bottom: 12px; }
     .help-text { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
 
     /* INPUT WITH CLEAR X BUTTON */
-    .input-wrap { position: relative; flex: 1; }
+    .input-wrap { position: relative; flex: 1; min-width: 0; }
     .input-wrap input { padding-right: 38px; }
     .clear-btn {
       position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
@@ -195,7 +206,7 @@
     }
     .clear-btn.show { display: flex; }
 
-    .input-row { display: flex; gap: 8px; align-items: stretch; }
+    .input-row { display: flex; gap: 8px; align-items: stretch; width: 100%; }
     .icon-square-btn {
       width: 46px; flex-shrink: 0; border-radius: 11px;
       border: 1.5px solid var(--border); background: #f8fafc;
@@ -231,6 +242,7 @@
     .stop-card {
       background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
       padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow);
+      width: 100%; max-width: 100%;
     }
     .stop-card.done { opacity: 0.65; background: #f8fafc; }
     .stop-top { display: flex; align-items: flex-start; gap: 10px; }
@@ -254,9 +266,9 @@
     .pin-chip.start { background: var(--accent-soft); color: #92400e; }
     .pin-chip.end { background: var(--purple-soft); color: var(--purple); }
 
-    .stop-addr { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+    .stop-addr { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.3; word-break: break-word; }
     .stop-meta {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
       font-size: 12px; font-weight: 700; color: var(--primary-dark);
     }
     .stop-meta span {
@@ -278,11 +290,13 @@
     .mini-icon-btn.del { color: var(--danger); background: #fff5f5; border-color: #fecaca; }
 
     .stop-actions {
-      display: grid; grid-template-columns: 0.72fr 1fr 1.28fr 0.9fr; gap: 5px;
-      margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9;
+      display: grid;
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr) minmax(0, 1.28fr) minmax(0, 0.9fr);
+      gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9;
     }
     .stop-actions .btn-sm {
-      padding: 8px 4px; font-size: 12px; gap: 4px; white-space: nowrap;
+      padding: 8px 3px; font-size: 11.5px; gap: 3px; white-space: nowrap;
+      min-width: 0; overflow: hidden;
     }
 
     /* CLIENTS */
@@ -292,8 +306,8 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .client-info { flex: 1; min-width: 0; }
-    .client-name { font-weight: 800; font-size: 15px; }
-    .client-addr { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .client-name { font-weight: 800; font-size: 15px; word-break: break-word; }
+    .client-addr { font-size: 12.5px; color: var(--muted); margin-top: 2px; word-break: break-word; }
     .client-phone { font-size: 12px; color: var(--primary-dark); margin-top: 2px; font-weight: 600; }
     .client-btns { display: flex; gap: 5px; flex-shrink: 0; }
 
@@ -353,6 +367,7 @@
     /* BOTTOM NAV */
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      width: 100%; max-width: 100%;
       background: #fff; border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(3, 1fr);
       padding-bottom: env(safe-area-inset-bottom);
@@ -638,9 +653,9 @@
     let mapMarkers = [];
     let routePolyline = null;
     let activeDebounce = null;
-    let modalMode = 'add-stop'; // 'add-stop' | 'edit-stop' | 'add-client' | 'edit-client'
+    let modalMode = 'add-stop';
     let editingId = null;
-    let modalLoc = null; // { address, lat, lng }
+    let modalLoc = null;
 
     function defaultState() {
       return {
@@ -653,14 +668,14 @@
           waTemplateScheduled: DEFAULT_WA_SCHED
         },
         planner: {
-          departureMode: 'now', // 'now' | 'scheduled'
+          departureMode: 'now',
           scheduledIso: '',
           serviceMin: 10,
           returnHome: true
         },
         stops: [],
         clients: [],
-        routeMeta: null, // { startTimeMs, isScheduled, totalDriveSec, totalServiceSec, totalDistMeters, encodedPolyline, originPoint, returnHome, endTimeMs }
+        routeMeta: null,
         routeDirty: false
       };
     }
@@ -1103,7 +1118,6 @@
 
       let res = await doFetch(buildBody(true, Boolean(departureTimeIso)));
       if (!res.ok) {
-        // Respaldo automático si Google rechaza TRAFFIC_AWARE + departureTime con optimizeWaypointOrder
         res = await doFetch(buildBody(false, false));
       }
       if (!res.ok) {
@@ -1224,7 +1238,6 @@
           const fixedIds = new Set([...startFixed, ...endFixed, ...(onlyPenultimate ? [penultimate] : [])].map((s) => s.id));
           const middleFree = pending.filter((s) => !fixedIds.has(s.id));
 
-          // Caso rápido (1 sola llamada API): sin paradas fijas
           if (startFixed.length === 0 && endFixed.length === 0 && !onlyPenultimate) {
             if (returnHome) {
               const r = await callRoutesApi({
@@ -1251,7 +1264,6 @@
               });
               orderedPending = middleFree;
             } else {
-              // Ruta abierta sin regreso a casa: la más lejana del origen actúa como destino final
               let farthestIdx = 0;
               let maxDist = -1;
               middleFree.forEach((s, i) => {
@@ -1276,7 +1288,6 @@
               finalRoute = r;
             }
           } else {
-            // Caso con paradas fijas: Paso 1 optimiza solo las paradas libres del centro
             let optMiddle = [...middleFree];
             if (middleFree.length >= 2) {
               const step1Origin = startFixed.length ? startFixed[startFixed.length - 1] : originPoint;
@@ -1333,7 +1344,6 @@
           }
         }
 
-        // Paso 2 (si no se obtuvo ya en paso 1): trazar la secuencia final completa
         if (!finalRoute) {
           const dest = returnHome ? homePoint : orderedPending[orderedPending.length - 1];
           const inter = returnHome ? orderedPending : orderedPending.slice(0, -1);
@@ -1347,7 +1357,6 @@
           });
         }
 
-        // Guardar métricas por tramo en cada parada
         const legs = finalRoute.legs || [];
         orderedPending.forEach((stop, idx) => {
           const leg = legs[idx] || {};
@@ -1485,7 +1494,6 @@
       document.getElementById('btn-reset-route').style.display = state.stops.length ? 'inline-flex' : 'none';
       document.getElementById('done-section').style.display = done.length ? 'block' : 'none';
 
-      // Header stats
       const statsEl = document.getElementById('header-stats');
       if (state.routeMeta && pending.length) {
         const totalSec = (state.routeMeta.totalDriveSec || 0) + (state.routeMeta.totalServiceSec || 0);
@@ -1495,7 +1503,6 @@
         statsEl.innerHTML = `<strong>${pending.length} pendientes</strong><span>${pending.length ? 'Sin optimizar' : 'Lista para planear'}</span>`;
       }
 
-      // Resumen de ruta
       const sumEl = document.getElementById('route-summary');
       if (state.routeMeta && pending.length) {
         const startLabel = state.routeMeta.isScheduled
@@ -1515,7 +1522,6 @@
         sumEl.classList.remove('show');
       }
 
-      // Lista de pendientes
       const pList = document.getElementById('pending-list');
       if (!pending.length) {
         pList.innerHTML = '<div class="empty">No tienes paradas pendientes.<br/>Toca el botón <b>+</b> para agregar entregas o agrégalas desde <b>Clientas</b>.</div>';
@@ -1580,7 +1586,6 @@
         }).join('');
       }
 
-      // Lista de entregadas
       const dList = document.getElementById('done-list');
       dList.innerHTML = done.map((stop) => `
         <div class="stop-card done">
@@ -1689,7 +1694,6 @@
     }
 
     /* ==================== EVENTOS ==================== */
-    // Navegación inferior
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const view = btn.dataset.view;
@@ -1701,7 +1705,6 @@
       });
     });
 
-    // Ampliar / contraer mapa
     document.getElementById('btn-toggle-map').addEventListener('click', () => {
       const wrap = document.getElementById('map-wrap');
       const exp = wrap.classList.toggle('expanded');
@@ -1711,7 +1714,6 @@
       }
     });
 
-    // Panel rápido de salida
     document.getElementById('mode-now').addEventListener('click', () => {
       state.planner.departureMode = 'now';
       saveState();
@@ -1761,12 +1763,10 @@
       });
     });
 
-    // Botones de cálculo de ruta
     document.getElementById('btn-optimize').addEventListener('click', () => runRouteCalculation({ useGps: false, keepManualOrder: false }));
     document.getElementById('btn-gps-reopt').addEventListener('click', () => runRouteCalculation({ useGps: true, keepManualOrder: false }));
     document.getElementById('btn-recalc-order').addEventListener('click', () => runRouteCalculation({ useGps: false, keepManualOrder: true }));
 
-    // Delegación de clics en paradas
     document.getElementById('pending-list').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-act]');
       if (!btn) return;
@@ -1827,7 +1827,6 @@
       renderMap();
     });
 
-    // FAB y Modal
     document.getElementById('fab-add').addEventListener('click', () => openModal('add-stop'));
     document.getElementById('btn-new-client').addEventListener('click', () => openModal('add-client'));
     document.getElementById('btn-close-modal').addEventListener('click', closeModal);
@@ -1904,7 +1903,6 @@
       renderAll();
     });
 
-    // Clientas: buscador y botones
     document.getElementById('client-search').addEventListener('input', renderClients);
     document.getElementById('clients-list').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-cact]');
@@ -1939,7 +1937,6 @@
       }
     });
 
-    // Ajustes
     document.getElementById('btn-save-apikey').addEventListener('click', () => {
       state.settings.apiKey = document.getElementById('set-apikey').value.trim();
       saveState();
@@ -1971,7 +1968,6 @@
       toast('✅ Preferencias guardadas');
     });
 
-    // Exportar / Importar JSON (compatible con v1 y v2)
     document.getElementById('btn-export-json').addEventListener('click', () => {
       const payload = {
         app: 'RutaGo',
@@ -2033,7 +2029,6 @@
       reader.readAsText(file);
     });
 
-    // Botones de limpiar (✕) y autocompletado
     bindClearButton('m-address', 'clear-m-address', () => {
       modalLoc = null;
       document.getElementById('m-suggestions').classList.remove('show');
@@ -2071,7 +2066,6 @@
       document.getElementById('clear-home-input')
     );
 
-    // Registro de Service Worker e inicio
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
