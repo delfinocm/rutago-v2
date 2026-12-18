@@ -1,4 +1,4 @@
-const APP_VERSION = '2.5';
+const APP_VERSION = '2.5.1';
 const CACHE_NAME = `rutago-v2-cache-${APP_VERSION}`;
 const CORE_HTML = '/rutago-v2/index.html';
 const CORE_ROOT = '/rutago-v2/';
