@@ -1,14 +1,18 @@
-const APP_VERSION = '2.5.1';
-const CACHE_NAME = `rutago-v2-cache-${APP_VERSION}`;
-const CORE_HTML = '/rutago-v2/index.html';
-const CORE_ROOT = '/rutago-v2/';
+const APP_VERSION = '3.3';
+const CACHE_NAME = `rutago-v3-cache-${APP_VERSION}`;
+const CORE_HTML = '/rutago/index.html';
+const CORE_ROOT = '/rutago/';
 const OPTIONAL_ASSETS = [
-  '/rutago-v2/manifest.json',
-  '/rutago-v2/icon.svg',
-  '/rutago-v2/icon.png'
+  '/rutago/manifest.json',
+  '/rutago/icon.svg',
+  '/rutago/icon.png'
+];
+const FIREBASE_SDK_URLS = [
+  'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js',
+  'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js',
+  'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'
 ];
 
-// Evita que la app se quede colgada cuando el 5G marca señal pero no pasan datos
 async function fetchWithTimeout(input, options = {}, timeoutMs = 8000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -19,7 +23,6 @@ async function fetchWithTimeout(input, options = {}, timeoutMs = 8000) {
   }
 }
 
-// Limpia respuestas redirigidas para evitar ERR_FAILED en Chrome y Safari iOS
 async function toCleanResponse(res) {
   if (!res.redirected) return res;
   const body = await res.clone().arrayBuffer();
@@ -54,7 +57,6 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
 
-    // 1. Archivo principal obligatorio: si falla la señal al instalar, se cancela sin dañar la versión anterior
     const rawHtml = await fetchWithTimeout(CORE_HTML, { cache: 'reload' }, 10000);
     if (!rawHtml || !rawHtml.ok) {
       throw new Error('No se pudo descargar index.html');
@@ -63,7 +65,6 @@ self.addEventListener('install', (event) => {
     await cache.put(CORE_HTML, cleanHtml.clone());
     await cache.put(CORE_ROOT, cleanHtml.clone());
 
-    // 2. Archivos secundarios opcionales: no cancelan la instalación si alguno tarda o falla
     await Promise.all(
       OPTIONAL_ASSETS.map(async (url) => {
         try {
@@ -72,6 +73,15 @@ self.addEventListener('install', (event) => {
             const clean = await toCleanResponse(res);
             await cache.put(url, clean);
           }
+        } catch (e) {}
+      })
+    );
+
+    await Promise.all(
+      FIREBASE_SDK_URLS.map(async (url) => {
+        try {
+          const res = await fetchWithTimeout(url, { mode: 'cors' }, 10000);
+          if (res && res.ok) await cache.put(url, res);
         } catch (e) {}
       })
     );
@@ -90,7 +100,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((k) => k.startsWith('rutago-v2-') && k !== CACHE_NAME)
+          .filter((k) => k.startsWith('rutago-v3-') && k !== CACHE_NAME)
           .map((k) => caches.delete(k))
       );
     } catch (e) {}
@@ -100,19 +110,40 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if (req.method !== 'GET') return;
+
   const url = new URL(req.url);
 
-  // Nunca interceptar APIs externas (Google Maps, Routes, Places) ni el propio sw.js
+  // Cache-first únicamente para los archivos estáticos del SDK de Firebase
+  if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
+    event.respondWith((async () => {
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      try {
+        const netRes = await fetchWithTimeout(req, {}, 10000);
+        if (netRes && netRes.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put(req, netRes.clone()).catch(() => {});
+        }
+        return netRes;
+      } catch (e) {
+        return new Response('', { status: 504 });
+      }
+    })());
+    return;
+  }
+
+  // Nunca interceptar Google Maps, Firebase Auth/Firestore, Cloudflare Worker ni otras rutas
+  const isOwnAppPath = url.pathname === '/rutago' || url.pathname.startsWith('/rutago/');
   if (
-    req.method !== 'GET' ||
     url.origin !== self.location.origin ||
-    !url.pathname.startsWith('/rutago-v2') ||
+    !isOwnAppPath ||
     url.pathname.endsWith('/sw.js')
   ) {
     return;
   }
 
-  // Navegación principal: abre siempre desde la memoria local (funciona sin 5G ni GitHub)
+  // Navegación principal (incluyendo ?share_url=... desde Compartir en Android)
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       const cached = await getCachedAppShell();
@@ -139,7 +170,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Recursos estáticos locales (íconos, manifest)
+  // Recursos estáticos locales
   event.respondWith((async () => {
     try {
       const activeCache = await caches.open(CACHE_NAME);

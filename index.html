@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="RutaGo v2" />
-  <title>RutaGo v2 — Entregas</title>
+  <meta name="apple-mobile-web-app-title" content="RutaGo" />
+  <title>RutaGo — Entregas en la Nube</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
@@ -53,6 +54,75 @@
       display: flex; flex-direction: column;
     }
 
+    /* BOOT & AUTH SCREENS */
+    .boot-screen {
+      position: fixed; inset: 0; z-index: 300;
+      background: var(--primary); color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; padding: 24px; text-align: center;
+    }
+    .boot-screen.hidden { display: none; }
+    .boot-logo { font-size: 30px; font-weight: 900; letter-spacing: -0.3px; }
+    .boot-sub { font-size: 14px; opacity: 0.9; }
+
+    .auth-screen {
+      position: fixed; inset: 0; z-index: 250;
+      background: linear-gradient(180deg, var(--primary) 0%, #0d5c56 42%, var(--bg) 42%, var(--bg) 100%);
+      display: none; align-items: center; justify-content: center;
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+    .auth-screen.open { display: flex; }
+    .auth-card {
+      width: 100%; max-width: 410px;
+      background: #fff; border-radius: 20px; padding: 22px 18px;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.22);
+      border: 1px solid var(--border);
+    }
+    .auth-head { text-align: center; margin-bottom: 16px; }
+    .auth-head h1 { margin: 0; font-size: 24px; color: var(--primary); }
+    .auth-head p { margin: 5px 0 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: #f1f5f9; padding: 4px; border-radius: 12px; margin-bottom: 14px;
+    }
+    .auth-tab {
+      border: none; background: transparent; color: var(--muted);
+      padding: 9px 6px; border-radius: 9px; font-size: 13.5px; font-weight: 800;
+      cursor: pointer; transition: 0.15s;
+    }
+    .auth-tab.active {
+      background: #fff; color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+    .auth-divider {
+      display: flex; align-items: center; gap: 10px;
+      margin: 14px 0; font-size: 12px; font-weight: 700; color: var(--muted);
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: ""; flex: 1; height: 1px; background: var(--border);
+    }
+    .btn-google {
+      width: 100%; background: #fff; color: var(--text);
+      border: 1.5px solid #cbd5e1; border-radius: 11px;
+      padding: 11px 14px; font-size: 14.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      cursor: pointer;
+    }
+    .btn-google:active { transform: scale(0.98); }
+    .auth-link {
+      display: block; width: 100%; text-align: center;
+      margin-top: 10px; background: none; border: none;
+      color: var(--primary); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .auth-err {
+      display: none; background: var(--danger-soft); color: var(--danger);
+      border: 1px solid #fecaca; border-radius: 10px;
+      padding: 9px 11px; font-size: 12.5px; font-weight: 600;
+      margin-bottom: 12px; line-height: 1.35;
+    }
+    .auth-err.show { display: block; }
+
     /* HEADER */
     header {
       position: sticky; top: 0; z-index: 30;
@@ -62,12 +132,17 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; min-width: 0; }
-    .v2-badge {
-      background: var(--accent); color: #fff;
-      font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
-      letter-spacing: 0.3px; flex-shrink: 0;
+    .brand { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 18px; min-width: 0; }
+    .sync-badge {
+      background: rgba(255, 255, 255, 0.2); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+      letter-spacing: 0.2px; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
+      cursor: pointer; font-family: inherit;
     }
+    .sync-badge:active { transform: scale(0.95); }
+    .sync-badge.offline { background: #b45309; border-color: rgba(255,255,255,0.3); }
+    .sync-badge.syncing { background: #0284c7; border-color: rgba(255,255,255,0.3); }
     .header-stats { text-align: right; font-size: 12px; line-height: 1.3; opacity: 0.96; flex-shrink: 0; }
     .header-stats strong { display: block; font-size: 13px; }
 
@@ -99,6 +174,15 @@
       padding: 5px 11px; font-size: 12px; font-weight: 700;
       box-shadow: var(--shadow); cursor: pointer;
     }
+    .map-fit-btn {
+      position: absolute; top: 10px; right: 10px; z-index: 6;
+      background: rgba(15, 23, 42, 0.9); color: #fff;
+      border: none; border-radius: 999px;
+      padding: 6px 12px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+      cursor: pointer; display: none; align-items: center; gap: 5px;
+    }
+    .map-fit-btn.show { display: inline-flex; }
 
     /* CARDS */
     .card {
@@ -172,9 +256,7 @@
     .btn-block { width: 100%; }
 
     .action-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-    .dirty-banner {
-      display: none; margin-top: 8px;
-    }
+    .dirty-banner { display: none; margin-top: 8px; }
     .dirty-banner.show { display: block; }
 
     /* ROUTE SUMMARY STRIP */
@@ -189,8 +271,8 @@
 
     /* INPUTS (16px EVITA ZOOM AUTOMÁTICO EN SAFARI iOS) */
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #334155; }
-    input[type="text"], input[type="tel"], input[type="password"], input[type="number"],
-    input[type="datetime-local"], textarea, select {
+    input[type="text"], input[type="tel"], input[type="password"], input[type="email"],
+    input[type="number"], input[type="datetime-local"], textarea, select {
       width: 100%; max-width: 100%; min-width: 0;
       padding: 11px 12px; border: 1.5px solid var(--border);
       border-radius: 11px; font-size: 16px; font-family: inherit;
@@ -218,8 +300,17 @@
     .icon-square-btn {
       width: 46px; flex-shrink: 0; border-radius: 11px;
       border: 1.5px solid var(--border); background: #f8fafc;
-      font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 19px; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
+    .pin-pick-trigger {
+      margin-top: 8px; width: 100%;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 12px; border-radius: 10px;
+      background: #f0fdfa; color: var(--primary-dark);
+      border: 1.5px dashed #5eead4; font-size: 13px; font-weight: 800;
+      cursor: pointer; transition: 0.15s;
+    }
+    .pin-pick-trigger:active { transform: scale(0.98); background: #ccfbf1; }
 
     /* AUTOCOMPLETE */
     .ac-wrap { position: relative; }
@@ -252,7 +343,7 @@
       padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow);
       width: 100%; max-width: 100%;
     }
-    .stop-card.done { opacity: 0.65; background: #f8fafc; }
+    .stop-card.done { opacity: 0.72; background: #f8fafc; }
     .stop-top { display: flex; align-items: flex-start; gap: 10px; }
     .stop-num {
       width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
@@ -263,7 +354,7 @@
     }
     .stop-num.pin-start { background: var(--accent); }
     .stop-num.pin-end { background: var(--purple); }
-    .stop-num.done-num { background: #94a3b8; }
+    .stop-num.done-num { background: #16a34a; }
 
     .stop-info { flex: 1; min-width: 0; }
     .stop-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -273,6 +364,10 @@
     }
     .pin-chip.start { background: var(--accent-soft); color: #92400e; }
     .pin-chip.end { background: var(--purple-soft); color: var(--purple); }
+    .done-time-chip {
+      font-size: 11px; font-weight: 700; color: #15803d;
+      background: #dcfce7; padding: 2px 7px; border-radius: 999px;
+    }
 
     .stop-addr { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.3; word-break: break-word; }
     .stop-meta {
@@ -306,9 +401,7 @@
       padding: 8px 3px; font-size: 11.5px; gap: 4px; white-space: nowrap;
       min-width: 0; overflow: hidden;
     }
-    .stop-actions .btn-nav {
-      font-size: 12.5px;
-    }
+    .stop-actions .btn-nav { font-size: 12.5px; }
 
     /* CLIENTS */
     .client-item {
@@ -320,7 +413,10 @@
     .client-name { font-weight: 800; font-size: 15px; word-break: break-word; }
     .client-addr { font-size: 12.5px; color: var(--muted); margin-top: 2px; word-break: break-word; }
     .client-phone { font-size: 12px; color: var(--primary-dark); margin-top: 2px; font-weight: 600; }
-    .client-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .client-btns {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0;
+    }
+    .client-mini-row { display: flex; gap: 4px; }
 
     /* SECTION HEADERS */
     .section-title {
@@ -347,7 +443,7 @@
     }
     .fab:active { transform: scale(0.95); }
 
-    /* MODAL (ANCHORED AT TOP SO KEYBOARD NEVER HIDES SUGGESTIONS) */
+    /* MODAL */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       z-index: 100; display: none; align-items: flex-start; justify-content: center;
@@ -373,7 +469,79 @@
       display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 10px 0 14px;
       font-weight: 600; color: var(--text);
     }
-    .check-row input { width: 18px; height: 18px; accent-color: var(--primary); }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--primary); flex-shrink: 0; }
+
+    /* FULLSCREEN MAP PICKER MODAL */
+    .picker-backdrop {
+      position: fixed; inset: 0; z-index: 160;
+      background: #fff; display: none; flex-direction: column;
+    }
+    .picker-backdrop.open { display: flex; }
+    .picker-header {
+      background: var(--primary); color: #fff;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .picker-header h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .picker-close {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.2); color: #fff; font-size: 18px; cursor: pointer;
+    }
+    .picker-map-wrap {
+      position: relative; flex: 1; width: 100%; min-height: 260px; background: #cbd5e1;
+    }
+    #picker-map { width: 100%; height: 100%; }
+    .picker-controls {
+      position: absolute; top: 12px; right: 12px; z-index: 10;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .picker-float-btn {
+      background: rgba(255,255,255,0.96); color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 8px 12px; font-size: 12.5px; font-weight: 800;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.22); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .picker-float-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .picker-tip {
+      position: absolute; top: 12px; left: 12px; z-index: 10;
+      background: rgba(15, 23, 42, 0.82); color: #fff;
+      padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      pointer-events: none; max-width: 60%;
+    }
+    .picker-center-pin {
+      position: absolute; left: 50%; top: 50%; z-index: 8;
+      transform: translate(-50%, -100%);
+      pointer-events: none; transition: transform 0.14s ease;
+      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.38));
+    }
+    .picker-map-wrap.dragging .picker-center-pin {
+      transform: translate(-50%, -118%) scale(1.06);
+    }
+    .picker-center-dot {
+      position: absolute; left: 50%; top: 50%; z-index: 7;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid #fff;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .picker-footer {
+      background: #fff; border-top: 1px solid var(--border);
+      padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .picker-addr {
+      font-size: 14px; font-weight: 800; color: var(--text);
+      line-height: 1.3; margin-bottom: 3px; word-break: break-word;
+    }
+    .picker-coords {
+      font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-bottom: 10px;
+    }
 
     /* BOTTOM NAV */
     nav.bottom-nav {
@@ -397,7 +565,7 @@
       position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom));
       transform: translateX(-50%) translateY(20px);
       background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
-      font-size: 13px; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none;
+      font-size: 13px; font-weight: 600; z-index: 280; opacity: 0; pointer-events: none;
       transition: 0.22s; max-width: 92vw; text-align: center;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
     }
@@ -433,14 +601,74 @@
     .version-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .account-email {
+      font-weight: 800; font-size: 14px; color: var(--text); word-break: break-all;
+    }
+    .account-uid {
+      font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 2px;
+    }
+    .account-actions {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;
+    }
   </style>
 </head>
 <body>
 
+  <!-- ==================== PANTALLA DE CARGA INICIAL ==================== -->
+  <div class="boot-screen" id="boot-screen">
+    <div class="boot-logo">📍 RutaGo</div>
+    <div class="boot-sub">Conectando con tu cuenta...</div>
+  </div>
+
+  <!-- ==================== PANTALLA DE INICIO DE SESIÓN ==================== -->
+  <div class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-head">
+        <h1>📍 RutaGo</h1>
+        <p>Sincroniza tus rutas, clientas y ajustes en tiempo real entre Android y iPhone.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login">Iniciar sesión</button>
+        <button type="button" class="auth-tab" id="tab-register">Crear cuenta</button>
+      </div>
+
+      <div class="auth-err" id="auth-err"></div>
+
+      <form id="auth-form">
+        <div class="field">
+          <label for="auth-email">Correo electrónico</label>
+          <input type="email" id="auth-email" placeholder="tu@correo.com" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="auth-pass">Contraseña</label>
+          <input type="password" id="auth-pass" placeholder="Mínimo 6 caracteres" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="btn-auth-submit">Entrar a mi cuenta</button>
+      </form>
+
+      <button type="button" class="auth-link" id="btn-auth-reset">¿Olvidaste tu contraseña?</button>
+
+      <div class="auth-divider">o continúa con</div>
+
+      <button type="button" class="btn-google" id="btn-auth-google">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Continuar con Google
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ENCABEZADO ==================== -->
   <header>
     <div class="brand">
       <span>📍 RutaGo</span>
-      <span class="v2-badge">v2</span>
+      <button type="button" class="sync-badge" id="sync-badge" title="Toca para sincronizar ahora">☁️ Nube</button>
     </div>
     <div class="header-stats" id="header-stats">
       <strong>0 pendientes</strong>
@@ -457,6 +685,7 @@
         <span>Ve a <b>Ajustes</b>, pega tu API Key de Google Maps y guarda tu dirección de Casa.</span>
       </div>
       <button class="map-toggle-btn" id="btn-toggle-map" type="button">↕️ Ampliar mapa</button>
+      <button class="map-fit-btn" id="btn-fit-route" type="button">🗺️ Ver toda la ruta</button>
     </div>
 
     <div class="container">
@@ -534,7 +763,7 @@
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btn-new-client">+ Nueva</button>
         </div>
-        <div class="help-text">Toca <b>+ Ruta</b> para agregar una clienta frecuente a tu recorrido sin gastar búsquedas de mapa.</div>
+        <div class="help-text">Toca <b>+ Ruta</b> para agregarla al recorrido sin gastar búsquedas de mapa, o <b>📍</b> para verificar su pin.</div>
       </div>
       <div id="clients-list"></div>
     </div>
@@ -544,11 +773,24 @@
   <section id="view-settings" class="view">
     <div class="container">
       <div class="card">
+        <h3>☁️ Cuenta sincronizada</h3>
+        <div>
+          <div class="account-email" id="account-email">—</div>
+          <div class="account-uid" id="account-uid"></div>
+          <div class="help-text" id="account-sync-detail" style="margin-top:4px;">Sincronización en tiempo real activa.</div>
+        </div>
+        <div class="account-actions">
+          <button type="button" class="btn btn-soft btn-sm" id="btn-force-sync" style="flex:1;">🔄 Sincronizar ahora</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-logout">Salir</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h3>🔑 Clave de Google Maps</h3>
         <div class="field">
-          <label for="set-apikey">API Key (se guarda solo en este celular)</label>
+          <label for="set-apikey">API Key (se sincroniza en tu cuenta privada)</label>
           <input type="password" id="set-apikey" placeholder="AIza..." autocomplete="off" />
-          <div class="help-text">Usa tu misma clave de Google Cloud con <b>delfinocm.github.io/rutago-v2/*</b> autorizado.</div>
+          <div class="help-text">Asegúrate de tener <b>delfinocm.github.io/rutago/*</b> (o <b>delfinocm.github.io/*</b>) autorizado en Google Cloud.</div>
         </div>
         <button type="button" class="btn btn-primary btn-block" id="btn-save-apikey">Guardar clave y cargar mapa</button>
       </div>
@@ -556,13 +798,14 @@
       <div class="card">
         <h3>🏠 Dirección de tu Casa (Inicio y Fin)</h3>
         <div class="field ac-wrap">
-          <label for="set-home-input">Busca tu calle o usa tu ubicación actual</label>
+          <label for="set-home-input">Busca tu calle, pega un enlace o ubícala en el mapa</label>
           <div class="input-row">
             <div class="input-wrap">
               <input type="text" id="set-home-input" placeholder="Escribe calle y número..." autocomplete="off" />
               <button type="button" class="clear-btn" id="clear-home-input" aria-label="Limpiar">✕</button>
             </div>
             <button type="button" class="icon-square-btn" id="btn-home-gps" title="Usar GPS actual">🛰️</button>
+            <button type="button" class="icon-square-btn" id="btn-home-pick" title="Ubicar en mapa">📍</button>
           </div>
           <div class="suggestions" id="home-suggestions"></div>
           <div class="help-text" id="home-status">Aún no guardas tu dirección de casa.</div>
@@ -596,9 +839,9 @@
       </div>
 
       <div class="card">
-        <h3>💾 Respaldo de Clientas</h3>
+        <h3>💾 Respaldo y migración (v2 → Nube)</h3>
         <p class="help-text" style="margin-top:0; margin-bottom:12px;">
-          Tus datos de v2 viven aislados en este celular. Puedes importar directamente un archivo JSON exportado desde la v1.
+          Importa tu archivo JSON exportado desde <b>RutaGo v2</b> para subir de golpe todas tus clientas y dirección de casa a la nube.
         </p>
         <div class="action-grid">
           <button type="button" class="btn btn-outline" id="btn-export-json">📤 Exportar JSON</button>
@@ -610,8 +853,8 @@
       <div class="card">
         <div class="version-row">
           <div>
-            <strong style="font-size:14px;">RutaGo v2.5</strong>
-            <div class="help-text" style="margin-top:2px;">Actualizaciones controladas sin perder tu ruta.</div>
+            <strong style="font-size:14px;">RutaGo v3.3 Cloud</strong>
+            <div class="help-text" style="margin-top:2px;">Sincronización reforzada para iPhone/Android y hora de entrega.</div>
           </div>
           <button type="button" class="btn btn-outline btn-sm" id="btn-check-update">🔄 Buscar</button>
         </div>
@@ -628,16 +871,17 @@
       </div>
 
       <div class="field ac-wrap">
-        <label for="m-address">Dirección, enlace de Maps o coordenadas</label>
+        <label for="m-address">Dirección, enlace de WhatsApp/Maps, Plus Code o coordenadas</label>
         <div class="input-wrap">
-          <input type="text" id="m-address" placeholder="Escribe calle y número o pega coordenadas..." autocomplete="off" />
+          <input type="text" id="m-address" placeholder="Escribe calle o pega enlace de Maps/WhatsApp..." autocomplete="off" />
           <button type="button" class="clear-btn" id="clear-m-address" aria-label="Limpiar">✕</button>
         </div>
-        <div class="help-text" id="m-addr-status">Selecciona una sugerencia de la lista o pega coordenadas.</div>
-        <div class="warn-box" id="m-short-warn">
-          ⚠️ Los enlaces cortos (<b>maps.app.goo.gl</b>) no muestran coordenadas directas. Ábrelo en Google Maps, toca el pin para ver la dirección o las coordenadas y pégalas aquí.
-        </div>
+        <div class="help-text" id="m-addr-status">Pega un enlace de Google Maps/WhatsApp, busca una calle o ubica el pin en el mapa.</div>
+        <div class="warn-box" id="m-short-warn"></div>
         <div class="suggestions" id="m-suggestions"></div>
+        <button type="button" class="pin-pick-trigger" id="btn-open-picker">
+          📍 Ubicar o mover pin en el mapa
+        </button>
       </div>
 
       <div class="field">
@@ -663,12 +907,38 @@
         </select>
       </div>
 
-      <label class="check-row" id="m-save-client-wrap">
-        <input type="checkbox" id="m-save-client" checked />
-        <span>Guardar en directorio de clientas frecuentes</span>
+      <label class="check-row" id="m-sync-wrap">
+        <input type="checkbox" id="m-sync-check" checked />
+        <span id="m-sync-label">Guardar en directorio de clientas frecuentes</span>
       </label>
 
       <button type="button" class="btn btn-primary btn-block" id="btn-save-modal">Guardar parada</button>
+    </div>
+  </div>
+
+  <!-- ==================== SELECTOR MANUAL DE PIN EN EL MAPA ==================== -->
+  <div class="picker-backdrop" id="picker-backdrop" role="dialog" aria-modal="true">
+    <div class="picker-header">
+      <h3>📍 Mueve el mapa o toca la casa</h3>
+      <button type="button" class="picker-close" id="btn-close-picker" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="picker-map-wrap" id="picker-map-wrap">
+      <div id="picker-map"></div>
+      <div class="picker-tip">Arrastra el mapa o toca el punto exacto</div>
+      <div class="picker-controls">
+        <button type="button" class="picker-float-btn" id="btn-picker-sat">🛰️ Satélite</button>
+        <button type="button" class="picker-float-btn" id="btn-picker-gps">🎯 Mi GPS</button>
+      </div>
+      <div class="picker-center-dot"></div>
+      <svg class="picker-center-pin" width="42" height="52" viewBox="0 0 42 52" aria-hidden="true">
+        <path d="M21 2C10.5 2 2 10.5 2 21c0 14.2 19 29 19 29s19-14.8 19-29C40 10.5 31.5 2 21 2z" fill="#dc2626" stroke="#ffffff" stroke-width="3"/>
+        <circle cx="21" cy="20" r="7" fill="#ffffff"/>
+      </svg>
+    </div>
+    <div class="picker-footer">
+      <div class="picker-addr" id="picker-addr">Moviendo ubicación...</div>
+      <div class="picker-coords" id="picker-coords">—</div>
+      <button type="button" class="btn btn-primary btn-block" id="btn-confirm-picker">✅ Usar esta ubicación</button>
     </div>
   </div>
 
@@ -695,8 +965,77 @@
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'rutago_v2_state';
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import {
+      getFirestore,
+      initializeFirestore,
+      persistentLocalCache,
+      persistentSingleTabManager,
+      memoryLocalCache,
+      enableNetwork,
+      waitForPendingWrites,
+      doc,
+      collection,
+      onSnapshot,
+      getDocFromServer,
+      getDocsFromServer,
+      setDoc,
+      deleteDoc,
+      writeBatch
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCXuHLC4DBD6v3C19mjo3bw3ravXKliVbc",
+      authDomain: "rutago-cloud.firebaseapp.com",
+      projectId: "rutago-cloud",
+      storageBucket: "rutago-cloud.firebasestorage.app",
+      messagingSenderId: "68368719599",
+      appId: "1:68368719599:web:8932561ab3bed25b79c51a"
+    };
+
+    const LINK_RESOLVER_URL = 'https://rutago-links.delfinocm.workers.dev';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const isIOS = /iP(ad|hone|od)/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    // En iOS/Safari PWA, forceLongPolling + singleTabManager(forceOwnership) evita bloqueos de escritura
+    const transportOpts = isIOS
+      ? { experimentalForceLongPolling: true }
+      : { experimentalAutoDetectLongPolling: true };
+
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        ...transportOpts,
+        localCache: persistentLocalCache({
+          tabManager: persistentSingleTabManager({ forceOwnership: true })
+        })
+      });
+    } catch (e) {
+      try {
+        db = initializeFirestore(app, {
+          ...transportOpts,
+          localCache: memoryLocalCache()
+        });
+      } catch (e2) {
+        db = getFirestore(app);
+      }
+    }
+
     const DEFAULT_WA_NOW = '¡Hola {nombre}! Ya voy en camino con tu pedido de Farmasi, llego en aprox. {eta} (alrededor de las {hora}) 🚗✨';
     const DEFAULT_WA_SCHED = '¡Hola {nombre}! Te aviso que pasaré con tu pedido de Farmasi aprox. a las {hora} 🚗✨';
 
@@ -707,15 +1046,6 @@
       penultimate: '📌 Penúltima',
       last: '📌 Última'
     };
-
-    let state = loadState();
-    let map = null;
-    let mapMarkers = [];
-    let routePolyline = null;
-    let activeDebounce = null;
-    let modalMode = 'add-stop';
-    let editingId = null;
-    let modalLoc = null;
 
     function defaultState() {
       return {
@@ -740,32 +1070,71 @@
       };
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        const def = defaultState();
-        return {
-          ...def,
-          ...parsed,
-          settings: { ...def.settings, ...(parsed.settings || {}) },
-          planner: { ...def.planner, ...(parsed.planner || {}) },
-          stops: Array.isArray(parsed.stops) ? parsed.stops : [],
-          clients: Array.isArray(parsed.clients) ? parsed.clients : []
-        };
-      } catch (e) {
-        return defaultState();
-      }
-    }
+    let state = defaultState();
+    let currentUser = null;
+    let unsubscribers = [];
+    let map = null;
+    let infoWindow = null;
+    let loadedMapsKey = '';
+    let mapMarkers = [];
+    let routePolyline = null;
+    let focusedPin = null;
+    let activeDebounce = null;
+    let modalMode = 'add-stop';
+    let editingId = null;
+    let modalLoc = null;
+    let modalOriginalLoc = null;
+    let modalLinkedClientId = null;
+    let modalMatchingStopIds = [];
+    let authTabMode = 'login';
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+    // Seguimiento real de estado de sincronización por colección
+    const syncMeta = {
+      config: { pending: false, fromCache: false },
+      stops: { pending: false, fromCache: false },
+      clients: { pending: false, fromCache: false }
+    };
+    let lastWakeSyncMs = 0;
+    let forceSyncBusy = false;
+
+    // Estado del selector manual de pin en el mapa
+    let pickerMap = null;
+    let pickerTarget = 'modal';
+    let pickerCoords = null;
+    let pickerAddress = '';
+    let pickerGeoTimer = null;
+    let pickerIsSatellite = false;
+    let pickerReqSeq = 0;
+
+    // Capturar enlace recibido desde "Compartir → RutaGo" (Android Web Share Target)
+    let pendingSharePayload = null;
+    (function captureInitialShare() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const sUrl = (params.get('share_url') || '').trim();
+        const sText = (params.get('share_text') || '').trim();
+        const sTitle = (params.get('share_title') || '').trim();
+        const combined = [sUrl, sText, sTitle].filter(Boolean).join(' ').trim();
+        if (combined) {
+          pendingSharePayload = { url: sUrl, text: sText, title: sTitle, combined };
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+      } catch (e) {}
+    })();
 
     /* ==================== HELPERS ==================== */
     function uid() {
       return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function stripUndefined(obj) {
+      if (obj === null || typeof obj !== 'object') return obj;
+      if (Array.isArray(obj)) return obj.map(stripUndefined);
+      const out = {};
+      for (const [k, v] of Object.entries(obj)) {
+        if (v !== undefined) out[k] = stripUndefined(v);
+      }
+      return out;
     }
 
     function escapeHtml(str) {
@@ -783,7 +1152,99 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function setSyncStatus(mode, text) {
+      const badge = document.getElementById('sync-badge');
+      const detail = document.getElementById('account-sync-detail');
+      badge.classList.remove('offline', 'syncing');
+      if (mode === 'offline') {
+        badge.classList.add('offline');
+        badge.textContent = '📴 Local';
+        detail.textContent = text || 'Sin señal: tus cambios se guardan aquí y subirán al volver internet.';
+      } else if (mode === 'syncing') {
+        badge.classList.add('syncing');
+        badge.textContent = '⏳ Subiendo';
+        detail.textContent = text || 'Enviando cambios pendientes a la nube...';
+      } else {
+        badge.textContent = '☁️ Nube';
+        detail.textContent = text || 'Al día con la nube. Toca ☁️ Nube arriba para verificar al instante.';
+      }
+    }
+
+    function refreshGlobalSyncBadge() {
+      const anyPending = syncMeta.config.pending || syncMeta.stops.pending || syncMeta.clients.pending;
+      const allFromCache = syncMeta.config.fromCache && syncMeta.stops.fromCache && syncMeta.clients.fromCache;
+
+      if (!navigator.onLine) {
+        setSyncStatus('offline');
+      } else if (anyPending) {
+        setSyncStatus('syncing', 'Subiendo cambios a la nube...');
+      } else if (allFromCache) {
+        setSyncStatus('offline', 'Mostrando copia local; reconectando con la nube...');
+      } else {
+        setSyncStatus('online');
+      }
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === viewName));
+      document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${viewName}`));
+      if (viewName === 'route' && map && window.google) {
+        setTimeout(() => {
+          google.maps.event.trigger(map, 'resize');
+          renderMap();
+        }, 120);
+      }
+    }
+
+    function focusMapOnPin(pinData) {
+      focusedPin = {
+        lat: Number(pinData.lat),
+        lng: Number(pinData.lng),
+        label: pinData.label || 'Ubicación',
+        address: pinData.address || '',
+        stopId: pinData.stopId || null
+      };
+      const routeActive = document.getElementById('view-route').classList.contains('active');
+      if (!routeActive) {
+        switchView('route');
+      } else {
+        renderMap();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearFocusedPin() {
+      focusedPin = null;
+      if (infoWindow) infoWindow.close();
+      document.getElementById('btn-fit-route').classList.remove('show');
+    }
+
+    function findLinkedClientForStop(stop) {
+      if (!stop) return null;
+      if (stop.clientId) {
+        const byId = state.clients.find((c) => c.id === stop.clientId);
+        if (byId) return byId;
+      }
+      const byExact = state.clients.find(
+        (c) => c.address === stop.address && c.label === stop.label
+      );
+      if (byExact) return byExact;
+      const byAddr = state.clients.find((c) => c.address === stop.address);
+      return byAddr || null;
+    }
+
+    function findPendingStopsForClient(client) {
+      if (!client) return [];
+      return state.stops.filter((s) => {
+        if (s.done) return false;
+        if (s.clientId && s.clientId === client.id) return true;
+        if (!s.clientId && s.address === client.address && s.label === client.label) return true;
+        if (!s.clientId && s.address === client.address) return true;
+        return false;
+      });
     }
 
     function formatDuration(sec) {
@@ -855,26 +1316,448 @@
       update();
     }
 
-    /* ==================== COORDENADAS Y GEOCODING ==================== */
-    function parseCoordsOrUrl(text) {
-      const t = (text || '').trim();
-      if (/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(t)) return { shortLink: true };
+    function updateModalPickerButton() {
+      const btn = document.getElementById('btn-open-picker');
+      btn.textContent = modalLoc
+        ? '📍 Ajustar pin en el mapa'
+        : '📍 Ubicar pin manualmente en el mapa';
+    }
+
+    /* ==================== CAPA CLOUD (FIRESTORE REFORZADA) ==================== */
+    function userConfigRef() {
+      return doc(db, 'users', currentUser.uid, 'meta', 'config');
+    }
+    function userStopsCol() {
+      return collection(db, 'users', currentUser.uid, 'stops');
+    }
+    function userStopRef(id) {
+      return doc(db, 'users', currentUser.uid, 'stops', id);
+    }
+    function userClientsCol() {
+      return collection(db, 'users', currentUser.uid, 'clients');
+    }
+    function userClientRef(id) {
+      return doc(db, 'users', currentUser.uid, 'clients', id);
+    }
+
+    function applyConfigSnap(snap) {
+      const def = defaultState();
+      if (snap.exists()) {
+        const data = snap.data();
+        state.settings = { ...def.settings, ...(data.settings || {}) };
+        state.planner = { ...def.planner, ...(data.planner || {}) };
+        state.routeMeta = data.routeMeta ?? null;
+        state.routeDirty = Boolean(data.routeDirty);
+      } else {
+        state.settings = def.settings;
+        state.planner = def.planner;
+        state.routeMeta = null;
+        state.routeDirty = false;
+      }
+      renderSettings();
+      renderRoute();
+      if (state.settings.apiKey && state.settings.apiKey !== loadedMapsKey) {
+        loadGoogleMaps();
+      } else {
+        renderMap();
+      }
+    }
+
+    function applyStopsSnap(snap) {
+      const list = [];
+      snap.forEach((d) => {
+        // d.id siempre va al final para que ningún campo interno sobrescriba el ID real de Firestore
+        list.push({ ...d.data(), id: d.id });
+      });
+      list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      state.stops = list;
+      renderRoute();
+      renderMap();
+    }
+
+    function applyClientsSnap(snap) {
+      const list = [];
+      snap.forEach((d) => {
+        list.push({ ...d.data(), id: d.id });
+      });
+      list.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+      state.clients = list;
+      renderClients();
+    }
+
+    async function saveConfigPatch(patch) {
+      if (!currentUser) return;
+      try {
+        await setDoc(userConfigRef(), stripUndefined({ ...patch, updatedAt: Date.now() }), { merge: true });
+      } catch (e) {
+        console.error(e);
+        toast('Error al sincronizar ajustes.');
+      }
+    }
+
+    async function forceCloudSync(showFeedback = true) {
+      if (!currentUser || forceSyncBusy) return;
+      if (!navigator.onLine) {
+        setSyncStatus('offline');
+        if (showFeedback) toast('📴 Sin conexión a internet en este momento.');
+        return;
+      }
+      forceSyncBusy = true;
+      lastWakeSyncMs = Date.now();
+      setSyncStatus('syncing', 'Sincronizando con el servidor...');
+      const syncBtn = document.getElementById('btn-force-sync');
+      if (syncBtn) syncBtn.disabled = true;
+
+      try {
+        await enableNetwork(db).catch(() => {});
+
+        // Esperar hasta 5s a que suban cambios locales pendientes en este teléfono
+        let flushed = true;
+        await Promise.race([
+          waitForPendingWrites(db),
+          new Promise((resolve) => setTimeout(() => { flushed = false; resolve(); }, 5000))
+        ]);
+
+        // Descargar estado fresco directo del servidor (ignora caché vieja)
+        const [cfgSnap, stopsSnap, clientsSnap] = await Promise.all([
+          getDocFromServer(userConfigRef()),
+          getDocsFromServer(userStopsCol()),
+          getDocsFromServer(userClientsCol())
+        ]);
+
+        syncMeta.config = { pending: !flushed, fromCache: false };
+        syncMeta.stops = { pending: !flushed, fromCache: false };
+        syncMeta.clients = { pending: !flushed, fromCache: false };
+
+        applyConfigSnap(cfgSnap);
+        applyStopsSnap(stopsSnap);
+        applyClientsSnap(clientsSnap);
+
+        if (flushed) {
+          setSyncStatus('online', `Sincronizado ${formatClock(Date.now())}`);
+          if (showFeedback) {
+            const pend = state.stops.filter((s) => !s.done).length;
+            const done = state.stops.filter((s) => s.done).length;
+            toast(`☁️ Al día: ${pend} pendientes, ${done} entregadas`);
+          }
+        } else {
+          setSyncStatus('syncing', 'Hay cambios locales pendientes de subir en este teléfono.');
+          if (showFeedback) toast('⏳ Aún subiendo cambios pendientes... revisa tu señal.');
+        }
+      } catch (err) {
+        console.error('Force sync error:', err);
+        refreshGlobalSyncBadge();
+        if (showFeedback) toast(`⚠️ No se pudo conectar con la nube (${err?.code || 'red'})`);
+      } finally {
+        forceSyncBusy = false;
+        if (syncBtn) syncBtn.disabled = false;
+      }
+    }
+
+    function stopCloudListeners() {
+      unsubscribers.forEach((fn) => { try { fn(); } catch (e) {} });
+      unsubscribers = [];
+    }
+
+    function consumePendingShare() {
+      if (!pendingSharePayload || !currentUser) return;
+      const payload = pendingSharePayload;
+      pendingSharePayload = null;
+      switchView('route');
+      openModal('add-stop');
+      const addrInp = document.getElementById('m-address');
+      const targetText = payload.url || payload.text || payload.combined;
+      addrInp.value = targetText;
+      syncClearBtn(addrInp, document.getElementById('clear-m-address'));
+      if (payload.title && !/^https?:\/\//i.test(payload.title) && !/google maps/i.test(payload.title)) {
+        document.getElementById('m-label').value = payload.title;
+      }
+      addrInp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function startCloudListeners(user) {
+      stopCloudListeners();
+      document.getElementById('account-email').textContent = user.email || user.displayName || 'Cuenta activa';
+      document.getElementById('account-uid').textContent = `ID cuenta: ${user.uid.slice(0, 8)}`;
+      setSyncStatus(navigator.onLine ? 'syncing' : 'offline', 'Cargando datos de tu cuenta...');
+
+      const snapOpts = { includeMetadataChanges: true };
+
+      const unsubConfig = onSnapshot(userConfigRef(), snapOpts, (snap) => {
+        syncMeta.config = {
+          pending: Boolean(snap.metadata.hasPendingWrites),
+          fromCache: Boolean(snap.metadata.fromCache)
+        };
+        applyConfigSnap(snap);
+        refreshGlobalSyncBadge();
+        if (pendingSharePayload) {
+          setTimeout(consumePendingShare, 250);
+        }
+      }, (err) => {
+        console.error('Config listener error:', err);
+        setSyncStatus('offline');
+      });
+
+      const unsubStops = onSnapshot(userStopsCol(), snapOpts, (snap) => {
+        syncMeta.stops = {
+          pending: Boolean(snap.metadata.hasPendingWrites),
+          fromCache: Boolean(snap.metadata.fromCache)
+        };
+        applyStopsSnap(snap);
+        refreshGlobalSyncBadge();
+      }, (err) => {
+        console.error('Stops listener error:', err);
+      });
+
+      const unsubClients = onSnapshot(userClientsCol(), snapOpts, (snap) => {
+        syncMeta.clients = {
+          pending: Boolean(snap.metadata.hasPendingWrites),
+          fromCache: Boolean(snap.metadata.fromCache)
+        };
+        applyClientsSnap(snap);
+        refreshGlobalSyncBadge();
+      }, (err) => {
+        console.error('Clients listener error:', err);
+      });
+
+      unsubscribers = [unsubConfig, unsubStops, unsubClients];
+    }
+
+    // Despertar automático de Firestore al volver desde Google Maps / WhatsApp / pantalla bloqueada
+    function wakeUpSyncIfNeeded() {
+      if (!currentUser || !navigator.onLine) return;
+      enableNetwork(db).catch(() => {});
+      if (Date.now() - lastWakeSyncMs > 15000) {
+        forceCloudSync(false);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') wakeUpSyncIfNeeded();
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) wakeUpSyncIfNeeded();
+    });
+    window.addEventListener('online', () => {
+      refreshGlobalSyncBadge();
+      wakeUpSyncIfNeeded();
+    });
+    window.addEventListener('offline', () => setSyncStatus('offline'));
+
+    document.getElementById('sync-badge').addEventListener('click', () => forceCloudSync(true));
+    document.getElementById('btn-force-sync').addEventListener('click', () => forceCloudSync(true));
+
+    /* ==================== AUTENTICACIÓN ==================== */
+    function friendlyAuthError(err) {
+      const code = err?.code || '';
+      const mapErr = {
+        'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+        'auth/user-not-found': 'No existe una cuenta con ese correo.',
+        'auth/wrong-password': 'Contraseña incorrecta.',
+        'auth/email-already-in-use': 'Ese correo ya está registrado. Cambia a "Iniciar sesión".',
+        'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
+        'auth/invalid-email': 'Escribe un correo electrónico válido.',
+        'auth/too-many-requests': 'Demasiados intentos seguidos. Espera un par de minutos.',
+        'auth/popup-closed-by-user': 'Cerraste la ventana de Google antes de terminar.',
+        'auth/popup-blocked': 'El navegador bloqueó la ventana emergente. Inicia sesión con correo y contraseña.',
+        'auth/operation-not-supported-in-this-environment': 'Usa correo y contraseña desde la app instalada.',
+        'auth/network-request-failed': 'Sin conexión a internet. Revisa tus datos o Wi-Fi.'
+      };
+      return mapErr[code] || err?.message || 'No se pudo completar el acceso.';
+    }
+
+    function showAuthErr(msg) {
+      const el = document.getElementById('auth-err');
+      if (!msg) {
+        el.classList.remove('show');
+        el.textContent = '';
+      } else {
+        el.textContent = msg;
+        el.classList.add('show');
+      }
+    }
+
+    function setAuthTab(mode) {
+      authTabMode = mode;
+      showAuthErr('');
+      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+      document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+      document.getElementById('btn-auth-submit').textContent = mode === 'login' ? 'Entrar a mi cuenta' : 'Crear cuenta nueva';
+      document.getElementById('auth-pass').setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
+      document.getElementById('btn-auth-reset').style.display = mode === 'login' ? 'block' : 'none';
+    }
+
+    document.getElementById('tab-login').addEventListener('click', () => setAuthTab('login'));
+    document.getElementById('tab-register').addEventListener('click', () => setAuthTab('register'));
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showAuthErr('');
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value;
+      const btn = document.getElementById('btn-auth-submit');
+      btn.disabled = true;
+      try {
+        if (authTabMode === 'login') {
+          await signInWithEmailAndPassword(auth, email, pass);
+        } else {
+          await createUserWithEmailAndPassword(auth, email, pass);
+          toast('✅ Cuenta creada y conectada');
+        }
+      } catch (err) {
+        showAuthErr(friendlyAuthError(err));
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btn-auth-reset').addEventListener('click', async () => {
+      const email = document.getElementById('auth-email').value.trim();
+      if (!email) {
+        showAuthErr('Escribe primero tu correo arriba y vuelve a tocar "¿Olvidaste tu contraseña?".');
+        return;
+      }
+      showAuthErr('');
+      try {
+        await sendPasswordResetEmail(auth, email);
+        toast('📧 Te enviamos un enlace para restablecer tu contraseña.');
+      } catch (err) {
+        showAuthErr(friendlyAuthError(err));
+      }
+    });
+
+    document.getElementById('btn-auth-google').addEventListener('click', async () => {
+      showAuthErr('');
+      const btn = document.getElementById('btn-auth-google');
+      btn.disabled = true;
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        showAuthErr(friendlyAuthError(err));
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      if (!confirm('¿Cerrar sesión en este teléfono? Tus datos siguen seguros en la nube.')) return;
+      stopCloudListeners();
+      clearFocusedPin();
+      await signOut(auth);
+      state = defaultState();
+      renderAll();
+      toast('Sesión cerrada');
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      document.getElementById('boot-screen').classList.add('hidden');
+      const authScreen = document.getElementById('auth-screen');
+      if (user) {
+        currentUser = user;
+        authScreen.classList.remove('open');
+        startCloudListeners(user);
+      } else {
+        currentUser = null;
+        stopCloudListeners();
+        authScreen.classList.add('open');
+      }
+    });
+
+    /* ==================== LECTOR INTELIGENTE DE ENLACES, PLUS CODES Y COORDENADAS ==================== */
+    function extractDirectCoords(text) {
+      if (!text) return null;
+      let decoded = text;
+      try { decoded = decodeURIComponent(text); } catch (e) {}
+      const sources = [decoded, text];
 
       const patterns = [
-        /@(-?\d+\.\d+),(-?\d+\.\d+)/,
-        /[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/,
-        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
-        /^(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)$/
+        /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,
+        /[?&](?:destination|daddr|q|ll|sll|center)=(?:loc:)?(-?\d{1,2}\.\d+)\s*[,+\s]\s*(-?\d{1,3}\.\d+)/i,
+        /\/search\/(-?\d{1,2}\.\d+)\s*[,+\s]\s*(-?\d{1,3}\.\d+)/i,
+        /\/place\/(-?\d{1,2}\.\d+)\s*[,+\s]\s*(-?\d{1,3}\.\d+)/i,
+        /@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/,
+        /(?:^|[\s(])(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})(?:$|[\s),])/
       ];
-      for (const p of patterns) {
-        const m = t.match(p);
-        if (m) {
-          const lat = parseFloat(m[1]);
-          const lng = parseFloat(m[2]);
-          if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+
+      for (const src of sources) {
+        for (const p of patterns) {
+          const m = src.match(p);
+          if (m) {
+            const lat = parseFloat(m[1]);
+            const lng = parseFloat(m[2]);
+            if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat !== 0 || lng !== 0)) {
+              return { lat, lng };
+            }
+          }
         }
       }
       return null;
+    }
+
+    function extractSupportedMapUrl(text) {
+      const m = (text || '').match(
+        /https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.apple\.com)[^\s<>"']*/i
+      );
+      if (!m) return null;
+      return m[0].replace(/[),.;]+$/, '');
+    }
+
+    function detectPlusCode(text) {
+      const t = (text || '').trim();
+      if (/https?:\/\//i.test(t)) return null;
+      const m = t.match(/\b([23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3})\b/i);
+      if (!m) return null;
+      return { code: m[1].toUpperCase(), fullText: t };
+    }
+
+    async function resolveShortLinkViaWorker(urlStr) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const res = await fetch(`${LINK_RESOLVER_URL}/?url=${encodeURIComponent(urlStr)}`, {
+          signal: controller.signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || data.lat === undefined || data.lng === undefined) {
+          throw new Error(data.error || 'No se pudieron leer las coordenadas de ese enlace.');
+        }
+        return { lat: Number(data.lat), lng: Number(data.lng) };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function geocodePlusCode(plusObj) {
+      if (!(window.google && google.maps && google.maps.Geocoder)) {
+        throw new Error('Carga primero el mapa con tu API Key en Ajustes.');
+      }
+      let query = plusObj.fullText;
+      const beforePlus = plusObj.code.split('+')[0];
+      if (beforePlus.length <= 4 && query.length <= plusObj.code.length + 2) {
+        const homeAddr = state.settings.home?.address || '';
+        const cityPart = homeAddr.split(',').slice(-3).join(',').trim() || 'Ciudad Juárez, Chih., México';
+        query = `${plusObj.code} ${cityPart}`;
+      }
+      const geocoder = new google.maps.Geocoder();
+      const req = { address: query };
+      if (state.settings.home) {
+        const h = state.settings.home;
+        req.bounds = new google.maps.LatLngBounds(
+          { lat: h.lat - 0.25, lng: h.lng - 0.25 },
+          { lat: h.lat + 0.25, lng: h.lng + 0.25 }
+        );
+      }
+      const res = await geocoder.geocode(req);
+      if (res.results && res.results[0]) {
+        const r = res.results[0];
+        return {
+          address: r.formatted_address,
+          lat: r.geometry.location.lat(),
+          lng: r.geometry.location.lng()
+        };
+      }
+      throw new Error('No se encontró ese Plus Code.');
     }
 
     async function reverseGeocode(lat, lng) {
@@ -882,8 +1765,11 @@
         try {
           const geocoder = new google.maps.Geocoder();
           const res = await geocoder.geocode({ location: { lat: Number(lat), lng: Number(lng) } });
-          if (res.results && res.results[0]) {
-            return res.results[0].formatted_address;
+          if (res.results && res.results.length) {
+            const best =
+              res.results.find((r) => !(r.types || []).includes('plus_code')) ||
+              res.results[0];
+            return best.formatted_address;
           }
         } catch (e) { console.error(e); }
       }
@@ -891,7 +1777,7 @@
     }
 
     async function fetchAutocomplete(query) {
-      const key = state.settings.apiKey.trim();
+      const key = (state.settings.apiKey || '').trim();
       if (!key) {
         toast('Primero guarda tu clave de Google Maps en Ajustes.');
         return [];
@@ -925,7 +1811,7 @@
     }
 
     async function fetchPlaceDetails(placeId) {
-      const key = state.settings.apiKey.trim();
+      const key = (state.settings.apiKey || '').trim();
       const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=es`, {
         headers: {
           'X-Goog-Api-Key': key,
@@ -941,47 +1827,103 @@
       };
     }
 
-    function setupAddressInput(inputEl, listEl, onSelect, shortWarnEl, clearBtnEl) {
+    function setupAddressInput(inputEl, listEl, onSelect, warnEl, clearBtnEl, statusEl) {
       let lastLen = 0;
+      let reqSeq = 0;
       inputEl.addEventListener('focus', () => { lastLen = inputEl.value.length; });
+
       inputEl.addEventListener('input', (e) => {
         const raw = inputEl.value;
         const val = raw.trim();
         const isDeleting = (e.inputType && e.inputType.startsWith('delete')) || raw.length < lastLen;
         lastLen = raw.length;
+        const currentReq = ++reqSeq;
+
         if (clearBtnEl) syncClearBtn(inputEl, clearBtnEl);
-        if (shortWarnEl) shortWarnEl.classList.remove('show');
+        if (warnEl) { warnEl.classList.remove('show'); warnEl.textContent = ''; }
         clearTimeout(activeDebounce);
 
         if (!val) { listEl.classList.remove('show'); return; }
 
-        const parsed = parseCoordsOrUrl(val);
-        if (parsed?.shortLink) {
-          listEl.classList.remove('show');
-          if (shortWarnEl) shortWarnEl.classList.add('show');
-          return;
-        }
-        if (parsed?.lat !== undefined) {
+        const directCoords = extractDirectCoords(val);
+        if (directCoords) {
           listEl.classList.remove('show');
           if (isDeleting) return;
-          activeDebounce = setTimeout(() => {
+          activeDebounce = setTimeout(async () => {
+            if (currentReq !== reqSeq) return;
+            if (statusEl) statusEl.textContent = '⏳ Coordenadas detectadas, buscando calle...';
             toast('Coordenadas detectadas, buscando calle...');
-            reverseGeocode(parsed.lat, parsed.lng).then((address) => {
-              if (inputEl.value.trim() !== val) return;
-              onSelect({ address, lat: parsed.lat, lng: parsed.lng });
+            const address = await reverseGeocode(directCoords.lat, directCoords.lng);
+            if (currentReq !== reqSeq) return;
+            inputEl.value = address;
+            lastLen = address.length;
+            if (clearBtnEl) syncClearBtn(inputEl, clearBtnEl);
+            onSelect({ address, lat: directCoords.lat, lng: directCoords.lng }, 'coords');
+          }, 350);
+          return;
+        }
+
+        const mapUrl = extractSupportedMapUrl(val);
+        if (mapUrl) {
+          listEl.classList.remove('show');
+          if (isDeleting) return;
+          activeDebounce = setTimeout(async () => {
+            if (currentReq !== reqSeq) return;
+            if (statusEl) statusEl.textContent = '⏳ Leyendo enlace de ubicación...';
+            toast('Leyendo enlace de Google Maps...');
+            try {
+              const coords = await resolveShortLinkViaWorker(mapUrl);
+              if (currentReq !== reqSeq) return;
+              const address = await reverseGeocode(coords.lat, coords.lng);
+              if (currentReq !== reqSeq) return;
               inputEl.value = address;
               lastLen = address.length;
               if (clearBtnEl) syncClearBtn(inputEl, clearBtnEl);
-            });
-          }, 600);
+              onSelect({ address, lat: coords.lat, lng: coords.lng }, 'link');
+              toast('✅ Enlace resuelto (puedes ajustar el pin si gustas)');
+            } catch (err) {
+              if (currentReq !== reqSeq) return;
+              if (warnEl) {
+                warnEl.textContent = `⚠️ ${err.message} También puedes usar el botón "Ubicar o mover pin en el mapa".`;
+                warnEl.classList.add('show');
+              }
+              if (statusEl) statusEl.textContent = 'No se pudo leer el enlace automáticamente.';
+              toast('No se pudo leer el enlace.');
+            }
+          }, 250);
+          return;
+        }
+
+        const plusObj = detectPlusCode(val);
+        if (plusObj) {
+          listEl.classList.remove('show');
+          if (isDeleting) return;
+          activeDebounce = setTimeout(async () => {
+            if (currentReq !== reqSeq) return;
+            if (statusEl) statusEl.textContent = '⏳ Resolviendo Plus Code...';
+            try {
+              const loc = await geocodePlusCode(plusObj);
+              if (currentReq !== reqSeq) return;
+              inputEl.value = loc.address;
+              lastLen = loc.address.length;
+              if (clearBtnEl) syncClearBtn(inputEl, clearBtnEl);
+              onSelect(loc, 'pluscode');
+              toast('✅ Plus Code ubicado');
+            } catch (err) {
+              if (currentReq !== reqSeq) return;
+              toast(err.message);
+            }
+          }, 500);
           return;
         }
 
         if (val.length < 3) { listEl.classList.remove('show'); return; }
 
         activeDebounce = setTimeout(async () => {
+          if (currentReq !== reqSeq) return;
           try {
             const items = await fetchAutocomplete(val);
+            if (currentReq !== reqSeq) return;
             if (!items.length) { listEl.classList.remove('show'); return; }
             listEl.innerHTML = items.map((it) => `
               <div class="suggestion-item" data-id="${escapeHtml(it.placeId)}">
@@ -999,7 +1941,7 @@
                   inputEl.value = loc.address;
                   lastLen = loc.address.length;
                   if (clearBtnEl) syncClearBtn(inputEl, clearBtnEl);
-                  onSelect(loc);
+                  onSelect(loc, 'places');
                 } catch (err) {
                   toast(err.message);
                 }
@@ -1008,7 +1950,7 @@
           } catch (err) {
             toast(err.message);
           }
-        }, 380);
+        }, 420);
       });
     }
 
@@ -1026,9 +1968,155 @@
       });
     }
 
-    /* ==================== GOOGLE MAPS ==================== */
+    /* ==================== SELECTOR MANUAL DE PIN EN EL MAPA ==================== */
+    function updatePickerReadout() {
+      if (!pickerCoords) return;
+      document.getElementById('picker-coords').textContent =
+        `${pickerCoords.lat.toFixed(6)}, ${pickerCoords.lng.toFixed(6)}`;
+      document.getElementById('picker-addr').textContent = 'Buscando dirección cercana...';
+
+      clearTimeout(pickerGeoTimer);
+      const seq = ++pickerReqSeq;
+      pickerGeoTimer = setTimeout(async () => {
+        const addr = await reverseGeocode(pickerCoords.lat, pickerCoords.lng);
+        if (seq !== pickerReqSeq) return;
+        pickerAddress = addr;
+        document.getElementById('picker-addr').textContent = addr;
+      }, 360);
+    }
+
+    function openMapPicker(target) {
+      if (!(window.google && google.maps)) {
+        toast('Primero guarda tu clave de Google Maps en Ajustes.');
+        return;
+      }
+      pickerTarget = target;
+      let startPos;
+      let startZoom = 17;
+
+      if (target === 'modal' && modalLoc) {
+        startPos = { lat: Number(modalLoc.lat), lng: Number(modalLoc.lng) };
+        startZoom = 18;
+      } else if (target === 'home' && state.settings.home) {
+        startPos = { lat: Number(state.settings.home.lat), lng: Number(state.settings.home.lng) };
+        startZoom = 18;
+      } else if (state.settings.home) {
+        startPos = { lat: Number(state.settings.home.lat), lng: Number(state.settings.home.lng) };
+        startZoom = 14;
+      } else {
+        startPos = { lat: 31.6904, lng: -106.4245 };
+        startZoom = 13;
+      }
+
+      document.getElementById('picker-backdrop').classList.add('open');
+
+      if (!pickerMap) {
+        pickerMap = new google.maps.Map(document.getElementById('picker-map'), {
+          center: startPos,
+          zoom: startZoom,
+          mapTypeId: pickerIsSatellite ? 'hybrid' : 'roadmap',
+          mapTypeControl: false,
+          streetViewControl: false,
+          fullscreenControl: false,
+          gestureHandling: 'greedy'
+        });
+
+        const wrapEl = document.getElementById('picker-map-wrap');
+        pickerMap.addListener('dragstart', () => wrapEl.classList.add('dragging'));
+        pickerMap.addListener('dragend', () => wrapEl.classList.remove('dragging'));
+        pickerMap.addListener('click', (e) => {
+          if (e.latLng) pickerMap.panTo(e.latLng);
+        });
+        pickerMap.addListener('idle', () => {
+          wrapEl.classList.remove('dragging');
+          const c = pickerMap.getCenter();
+          if (!c) return;
+          pickerCoords = { lat: c.lat(), lng: c.lng() };
+          updatePickerReadout();
+        });
+      } else {
+        setTimeout(() => {
+          google.maps.event.trigger(pickerMap, 'resize');
+          pickerMap.setCenter(startPos);
+          pickerMap.setZoom(startZoom);
+          pickerCoords = { ...startPos };
+          updatePickerReadout();
+        }, 80);
+      }
+
+      pickerCoords = { ...startPos };
+      pickerAddress = '';
+      updatePickerReadout();
+    }
+
+    function closeMapPicker() {
+      document.getElementById('picker-backdrop').classList.remove('open');
+    }
+
+    document.getElementById('btn-open-picker').addEventListener('click', () => openMapPicker('modal'));
+    document.getElementById('btn-home-pick').addEventListener('click', () => openMapPicker('home'));
+    document.getElementById('btn-close-picker').addEventListener('click', closeMapPicker);
+
+    document.getElementById('btn-picker-sat').addEventListener('click', () => {
+      pickerIsSatellite = !pickerIsSatellite;
+      const btn = document.getElementById('btn-picker-sat');
+      btn.classList.toggle('active', pickerIsSatellite);
+      btn.textContent = pickerIsSatellite ? '🗺️ Mapa' : '🛰️ Satélite';
+      if (pickerMap) {
+        pickerMap.setMapTypeId(pickerIsSatellite ? 'hybrid' : 'roadmap');
+      }
+    });
+
+    document.getElementById('btn-picker-gps').addEventListener('click', async () => {
+      try {
+        toast('Buscando tu ubicación GPS...');
+        const pos = await getCurrentPositionPromise();
+        if (pickerMap) {
+          pickerMap.setCenter(pos);
+          pickerMap.setZoom(18);
+        }
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+
+    document.getElementById('btn-confirm-picker').addEventListener('click', async () => {
+      if (!pickerCoords) return;
+      const btn = document.getElementById('btn-confirm-picker');
+      btn.disabled = true;
+      try {
+        const finalAddr = pickerAddress || await reverseGeocode(pickerCoords.lat, pickerCoords.lng);
+        const picked = {
+          address: finalAddr,
+          lat: Number(pickerCoords.lat),
+          lng: Number(pickerCoords.lng)
+        };
+
+        if (pickerTarget === 'modal') {
+          modalLoc = picked;
+          const addrInp = document.getElementById('m-address');
+          addrInp.value = finalAddr;
+          syncClearBtn(addrInp, document.getElementById('clear-m-address'));
+          document.getElementById('m-suggestions').classList.remove('show');
+          document.getElementById('m-short-warn').classList.remove('show');
+          document.getElementById('m-addr-status').textContent =
+            `✅ Pin elegido en el mapa (${picked.lat.toFixed(5)}, ${picked.lng.toFixed(5)})`;
+          updateModalPickerButton();
+          toast('📍 Pin capturado');
+        } else if (pickerTarget === 'home') {
+          state.settings.home = picked;
+          await saveConfigPatch({ settings: state.settings });
+          toast('🏠 Casa guardada desde el mapa');
+        }
+        closeMapPicker();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    /* ==================== GOOGLE MAPS PRINCIPAL ==================== */
     function loadGoogleMaps() {
-      const key = state.settings.apiKey.trim();
+      const key = (state.settings.apiKey || '').trim();
       const ph = document.getElementById('map-placeholder');
       if (!key) {
         ph.style.display = 'flex';
@@ -1036,15 +2124,20 @@
       }
       ph.style.display = 'none';
       if (window.google && google.maps) {
-        initMap();
+        loadedMapsKey = key;
+        if (!map) initMap();
+        else renderMap();
         return;
       }
+      if (document.getElementById('gmaps-sdk-script')) return;
+      loadedMapsKey = key;
       const script = document.createElement('script');
+      script.id = 'gmaps-sdk-script';
       script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=geometry&language=es&callback=__initRutaGoMap`;
       script.async = true;
       script.onerror = () => {
         ph.style.display = 'flex';
-        ph.innerHTML = '<strong>Error al cargar Google Maps</strong><span>Verifica tu clave y que <b>delfinocm.github.io/rutago-v2/*</b> esté autorizado en Google Cloud.</span>';
+        ph.innerHTML = '<strong>Error al cargar Google Maps</strong><span>Verifica tu clave y que <b>delfinocm.github.io/rutago/*</b> esté autorizado en Google Cloud.</span>';
       };
       document.head.appendChild(script);
     }
@@ -1064,6 +2157,7 @@
         streetViewControl: false,
         fullscreenControl: false
       });
+      infoWindow = new google.maps.InfoWindow();
       renderMap();
     }
 
@@ -1078,9 +2172,13 @@
 
       const bounds = new google.maps.LatLngBounds();
       let hasPoints = false;
+      const pending = state.stops.filter((s) => !s.done);
+
+      const isGpsMode = Boolean(state.routeMeta?.originMode === 'gps' && state.routeMeta?.originPoint);
+      const includeHomeInBounds = !isGpsMode || Boolean(state.routeMeta?.returnHome) || pending.length === 0;
 
       if (state.settings.home) {
-        const homePos = { lat: state.settings.home.lat, lng: state.settings.home.lng };
+        const homePos = { lat: Number(state.settings.home.lat), lng: Number(state.settings.home.lng) };
         const hm = new google.maps.Marker({
           position: homePos,
           map,
@@ -1088,13 +2186,52 @@
           label: { text: '🏠', fontSize: '14px' }
         });
         mapMarkers.push(hm);
-        bounds.extend(homePos);
+        if (includeHomeInBounds) {
+          bounds.extend(homePos);
+          hasPoints = true;
+        }
+      }
+
+      if (isGpsMode) {
+        const gpsPos = {
+          lat: Number(state.routeMeta.originPoint.lat),
+          lng: Number(state.routeMeta.originPoint.lng)
+        };
+        const gpsHalo = new google.maps.Marker({
+          position: gpsPos,
+          map,
+          clickable: false,
+          zIndex: 90,
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: 16,
+            fillColor: '#1a73e8',
+            fillOpacity: 0.22,
+            strokeWeight: 0
+          }
+        });
+        const gpsDot = new google.maps.Marker({
+          position: gpsPos,
+          map,
+          title: 'Inicio GPS',
+          zIndex: 100,
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: 8,
+            fillColor: '#1a73e8',
+            fillOpacity: 1,
+            strokeColor: '#ffffff',
+            strokeWeight: 3
+          }
+        });
+        mapMarkers.push(gpsHalo, gpsDot);
+        bounds.extend(gpsPos);
         hasPoints = true;
       }
 
-      const pending = state.stops.filter((s) => !s.done);
+      let matchedFocusMarker = null;
       pending.forEach((stop, idx) => {
-        const pos = { lat: stop.lat, lng: stop.lng };
+        const pos = { lat: Number(stop.lat), lng: Number(stop.lng) };
         const isStartPin = ['first', 'second', 'third'].includes(stop.fixedPos);
         const isEndPin = ['penultimate', 'last'].includes(stop.fixedPos);
         const fillColor = isStartPin ? '#f59e0b' : (isEndPin ? '#6d28d9' : '#0f766e');
@@ -1116,6 +2253,14 @@
         mapMarkers.push(marker);
         bounds.extend(pos);
         hasPoints = true;
+
+        if (
+          focusedPin &&
+          ((focusedPin.stopId && focusedPin.stopId === stop.id) ||
+            (Math.abs(pos.lat - focusedPin.lat) < 0.00005 && Math.abs(pos.lng - focusedPin.lng) < 0.00005))
+        ) {
+          matchedFocusMarker = marker;
+        }
       });
 
       if (state.routeMeta?.encodedPolyline && google.maps.geometry?.encoding) {
@@ -1132,12 +2277,54 @@
         hasPoints = true;
       }
 
+      const fitBtn = document.getElementById('btn-fit-route');
+      if (focusedPin) {
+        fitBtn.classList.add('show');
+        const focusPos = { lat: focusedPin.lat, lng: focusedPin.lng };
+        let anchorMarker = matchedFocusMarker;
+        if (!anchorMarker) {
+          anchorMarker = new google.maps.Marker({
+            position: focusPos,
+            map,
+            title: focusedPin.label,
+            zIndex: 120,
+            icon: {
+              path: google.maps.SymbolPath.CIRCLE,
+              scale: 12,
+              fillColor: '#1a73e8',
+              fillOpacity: 1,
+              strokeColor: '#ffffff',
+              strokeWeight: 3
+            }
+          });
+          mapMarkers.push(anchorMarker);
+        }
+        map.setCenter(focusPos);
+        map.setZoom(17);
+        if (infoWindow) {
+          infoWindow.setContent(`
+            <div style="max-width:210px;font-family:-apple-system,sans-serif;line-height:1.3;">
+              <strong style="font-size:13px;color:#0f172a;display:block;">📍 ${escapeHtml(focusedPin.label)}</strong>
+              <span style="font-size:11.5px;color:#475569;">${escapeHtml(focusedPin.address)}</span>
+            </div>
+          `);
+          infoWindow.open(map, anchorMarker);
+        }
+        return;
+      }
+
+      fitBtn.classList.remove('show');
+      if (infoWindow) infoWindow.close();
+
       if (hasPoints) {
-        map.fitBounds(bounds, 36);
+        map.fitBounds(bounds, 40);
+        google.maps.event.addListenerOnce(map, 'bounds_changed', () => {
+          if (map.getZoom() > 17) map.setZoom(17);
+        });
       }
     }
 
-    /* ==================== MOTOR DE RUTAS (v2 CON ANCLAS Y HORARIO) ==================== */
+    /* ==================== MOTOR DE RUTAS ==================== */
     function toWaypoint(loc) {
       return {
         location: { latLng: { latitude: Number(loc.lat), longitude: Number(loc.lng) } }
@@ -1145,7 +2332,7 @@
     }
 
     async function callRoutesApi({ origin, destination, intermediates = [], optimize = false, departureTimeIso = null, fieldMask }) {
-      const key = state.settings.apiKey.trim();
+      const key = (state.settings.apiKey || '').trim();
       if (!key) throw new Error('Primero guarda tu clave de Google Maps en Ajustes.');
 
       const buildBody = (useTraffic, useDep) => {
@@ -1209,44 +2396,66 @@
       };
     }
 
-    function recomputeTimingsFromStoredLegs() {
-      const pending = state.stops.filter((s) => !s.done);
-      if (!state.routeMeta || !pending.length) return;
-      const serviceSec = (state.planner.serviceMin || 0) * 60;
-      let cursorMs = state.routeMeta.startTimeMs;
+    function computeTimingsPayload(pendingStops, routeMetaObj, serviceMin) {
+      const serviceSec = (serviceMin || 0) * 60;
+      let cursorMs = routeMetaObj.startTimeMs;
       let totalDriveSec = 0;
 
-      pending.forEach((stop, idx) => {
+      const updatedStops = pendingStops.map((stop, idx) => {
         if (idx > 0) cursorMs += serviceSec * 1000;
         const legSec = stop.legSec || 0;
         totalDriveSec += legSec;
         cursorMs += legSec * 1000;
-        stop.etaTimestamp = cursorMs;
+        return { ...stop, etaTimestamp: cursorMs };
       });
 
       let returnEndMs = cursorMs;
-      if (state.routeMeta.returnHome && state.routeMeta.returnLegSec) {
-        returnEndMs += (serviceSec + state.routeMeta.returnLegSec) * 1000;
-        totalDriveSec += state.routeMeta.returnLegSec;
+      if (routeMetaObj.returnHome && routeMetaObj.returnLegSec) {
+        returnEndMs += (serviceSec + routeMetaObj.returnLegSec) * 1000;
+        totalDriveSec += routeMetaObj.returnLegSec;
       } else {
         returnEndMs += serviceSec * 1000;
       }
 
-      state.routeMeta.totalDriveSec = totalDriveSec;
-      state.routeMeta.totalServiceSec = pending.length * serviceSec;
-      state.routeMeta.endTimeMs = returnEndMs;
-      saveState();
-      renderRoute();
+      const nextMeta = {
+        ...routeMetaObj,
+        totalDriveSec,
+        totalServiceSec: pendingStops.length * serviceSec,
+        endTimeMs: returnEndMs
+      };
+      return { updatedStops, nextMeta };
+    }
+
+    async function persistServiceMinChange(newMin) {
+      state.planner.serviceMin = newMin;
+      const pending = state.stops.filter((s) => !s.done);
+      if (!state.routeMeta || !pending.length) {
+        syncPlannerUI();
+        await saveConfigPatch({ planner: state.planner });
+        return;
+      }
+
+      const { updatedStops, nextMeta } = computeTimingsPayload(pending, state.routeMeta, newMin);
+      const batch = writeBatch(db);
+      const now = Date.now();
+      updatedStops.forEach((s) => {
+        batch.set(userStopRef(s.id), { etaTimestamp: s.etaTimestamp, updatedAt: now }, { merge: true });
+      });
+      batch.set(userConfigRef(), stripUndefined({
+        planner: state.planner,
+        routeMeta: nextMeta,
+        updatedAt: now
+      }), { merge: true });
+      await batch.commit();
     }
 
     async function runRouteCalculation({ useGps = false, keepManualOrder = false } = {}) {
       const pending = state.stops.filter((s) => !s.done);
-      const done = state.stops.filter((s) => s.done);
       if (!pending.length) {
         toast('Agrega al menos una parada para optimizar.');
         return;
       }
-      if (!state.settings.apiKey.trim()) {
+      if (!(state.settings.apiKey || '').trim()) {
         toast('Primero guarda tu clave de Google Maps en Ajustes.');
         return;
       }
@@ -1254,6 +2463,8 @@
         toast('Guarda tu dirección de Casa en Ajustes (o usa Desde GPS).');
         return;
       }
+
+      clearFocusedPin();
 
       const btnOpt = document.getElementById('btn-optimize');
       const btnGps = document.getElementById('btn-gps-reopt');
@@ -1266,23 +2477,23 @@
           toast('Obteniendo ubicación GPS...');
           originPoint = await getCurrentPositionPromise();
         } else {
-          originPoint = { lat: state.settings.home.lat, lng: state.settings.home.lng };
+          originPoint = { lat: Number(state.settings.home.lat), lng: Number(state.settings.home.lng) };
         }
 
         const returnHome = Boolean(state.planner.returnHome && state.settings.home);
         const homePoint = state.settings.home
-          ? { lat: state.settings.home.lat, lng: state.settings.home.lng }
+          ? { lat: Number(state.settings.home.lat), lng: Number(state.settings.home.lng) }
           : originPoint;
 
         const dep = resolveDepartureInfo(useGps);
         toast(keepManualOrder ? 'Recalculando tiempos en tu orden...' : 'Optimizando ruta...');
 
-        let orderedPending = [...pending];
+        let orderedPending = pending.map((s) => ({ ...s }));
         let finalRoute = null;
         const fullMask = 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline,routes.legs.duration,routes.legs.distanceMeters,routes.optimizedIntermediateWaypointIndex';
 
         if (!keepManualOrder) {
-          const byPos = (p) => pending.find((s) => s.fixedPos === p);
+          const byPos = (p) => orderedPending.find((s) => s.fixedPos === p);
           const first = byPos('first');
           const second = byPos('second');
           const third = byPos('third');
@@ -1296,7 +2507,7 @@
           const onlyPenultimate = Boolean(penultimate && !last);
 
           const fixedIds = new Set([...startFixed, ...endFixed, ...(onlyPenultimate ? [penultimate] : [])].map((s) => s.id));
-          const middleFree = pending.filter((s) => !fixedIds.has(s.id));
+          const middleFree = orderedPending.filter((s) => !fixedIds.has(s.id));
 
           if (startFixed.length === 0 && endFixed.length === 0 && !onlyPenultimate) {
             if (returnHome) {
@@ -1422,23 +2633,44 @@
           const leg = legs[idx] || {};
           stop.legSec = parseDurationSec(leg.duration);
           stop.legMeters = leg.distanceMeters || 0;
+          stop.order = idx;
         });
 
         const returnLeg = returnHome ? legs[orderedPending.length] : null;
-        state.stops = [...orderedPending, ...done];
-        state.routeMeta = {
+        const baseMeta = {
           startTimeMs: dep.startTimeMs,
           isScheduled: dep.isScheduled,
+          originMode: useGps ? 'gps' : 'home',
+          originPoint: { lat: Number(originPoint.lat), lng: Number(originPoint.lng) },
           totalDistMeters: finalRoute.distanceMeters || 0,
           encodedPolyline: finalRoute.polyline?.encodedPolyline || '',
           returnHome,
           returnLegSec: returnLeg ? parseDurationSec(returnLeg.duration) : 0,
           returnLegMeters: returnLeg ? (returnLeg.distanceMeters || 0) : 0
         };
-        state.routeDirty = false;
-        recomputeTimingsFromStoredLegs();
-        renderMap();
-        toast(keepManualOrder ? '✅ Tiempos actualizados en tu orden' : '✅ Ruta optimizada con éxito');
+
+        const { updatedStops, nextMeta } = computeTimingsPayload(orderedPending, baseMeta, state.planner.serviceMin);
+
+        const batch = writeBatch(db);
+        const now = Date.now();
+        updatedStops.forEach((s, idx) => {
+          batch.set(userStopRef(s.id), {
+            order: idx,
+            legSec: s.legSec,
+            legMeters: s.legMeters,
+            etaTimestamp: s.etaTimestamp,
+            updatedAt: now
+          }, { merge: true });
+        });
+        batch.set(userConfigRef(), stripUndefined({
+          planner: state.planner,
+          routeMeta: nextMeta,
+          routeDirty: false,
+          updatedAt: now
+        }), { merge: true });
+        await batch.commit();
+
+        toast(keepManualOrder ? '✅ Tiempos actualizados en tu orden' : '✅ Ruta optimizada y sincronizada');
       } catch (err) {
         console.error(err);
         toast(err.message || 'No se pudo calcular la ruta.');
@@ -1491,29 +2723,23 @@
       window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    /* ==================== REORDENAMIENTO MANUAL Y ANCLAS ==================== */
-    function applyUniqueFixedPos(stopId, newPos) {
-      if (!newPos || newPos === 'auto') return;
-      state.stops.forEach((s) => {
-        if (!s.done && s.id !== stopId && s.fixedPos === newPos) {
-          s.fixedPos = 'auto';
-        }
-      });
-    }
-
-    function movePendingStop(stopId, direction) {
+    /* ==================== REORDENAMIENTO MANUAL ==================== */
+    async function movePendingStop(stopId, direction) {
       const pending = state.stops.filter((s) => !s.done);
-      const done = state.stops.filter((s) => s.done);
       const idx = pending.findIndex((s) => s.id === stopId);
       const target = idx + direction;
       if (idx < 0 || target < 0 || target >= pending.length) return;
 
-      [pending[idx], pending[target]] = [pending[target], pending[idx]];
-      state.stops = [...pending, ...done];
-      state.routeDirty = true;
-      saveState();
-      renderRoute();
-      renderMap();
+      const reordered = [...pending];
+      [reordered[idx], reordered[target]] = [reordered[target], reordered[idx]];
+
+      const batch = writeBatch(db);
+      const now = Date.now();
+      reordered.forEach((s, i) => {
+        batch.set(userStopRef(s.id), { order: i, updatedAt: now }, { merge: true });
+      });
+      batch.set(userConfigRef(), { routeDirty: true, updatedAt: now }, { merge: true });
+      await batch.commit();
     }
 
     /* ==================== RENDERIZADO ==================== */
@@ -1524,7 +2750,7 @@
       document.getElementById('schedule-box').classList.toggle('show', isSched);
 
       const dtInput = document.getElementById('departure-datetime');
-      if (isSched && !dtInput.value) {
+      if (isSched && document.activeElement !== dtInput) {
         const d = state.planner.scheduledIso
           ? new Date(state.planner.scheduledIso)
           : new Date(Date.now() + 60 * 60000);
@@ -1547,7 +2773,9 @@
     function renderRoute() {
       syncPlannerUI();
       const pending = state.stops.filter((s) => !s.done);
-      const done = state.stops.filter((s) => s.done);
+      const done = state.stops
+        .filter((s) => s.done)
+        .sort((a, b) => (b.doneAt ?? b.updatedAt ?? 0) - (a.doneAt ?? a.updatedAt ?? 0));
 
       document.getElementById('pending-count').textContent = pending.length;
       document.getElementById('done-count').textContent = done.length;
@@ -1571,9 +2799,10 @@
         const endLabel = state.routeMeta.endTimeMs ? formatClock(state.routeMeta.endTimeMs) : '';
         const km = ((state.routeMeta.totalDistMeters || 0) / 1000).toFixed(1);
         const driveTxt = formatDuration(state.routeMeta.totalDriveSec || 0);
+        const originTxt = state.routeMeta.originMode === 'gps' ? 'desde GPS' : 'desde casa';
         const endModeTxt = state.routeMeta.returnHome ? 'regresando a casa' : 'terminando en última parada';
         sumEl.innerHTML = `
-          🗓️ Salida: <strong>${escapeHtml(startLabel)}</strong> · Fin aprox.: <strong>${escapeHtml(endLabel)}</strong> (${endModeTxt})<br/>
+          🗓️ Salida (${originTxt}): <strong>${escapeHtml(startLabel)}</strong> · Fin aprox.: <strong>${escapeHtml(endLabel)}</strong> (${endModeTxt})<br/>
           🚗 Manejo: <strong>${driveTxt}</strong> (${km} km) · ⏱️ Entregas: <strong>${state.planner.serviceMin} min/parada</strong>
           ${state.routeDirty ? '<br/><span style="color:#b45309;font-weight:700;">⚠️ Orden modificado manualmente: presiona Recalcular para actualizar horarios.</span>' : ''}
         `;
@@ -1647,18 +2876,26 @@
       }
 
       const dList = document.getElementById('done-list');
-      dList.innerHTML = done.map((stop) => `
-        <div class="stop-card done">
-          <div class="stop-top">
-            <div class="stop-num done-num">✓</div>
-            <div class="stop-info">
-              <div class="stop-title">${escapeHtml(stop.label || 'Sin nombre')}</div>
-              <div class="stop-addr">${escapeHtml(stop.address)}</div>
+      dList.innerHTML = done.map((stop) => {
+        const doneTimeChip = stop.doneAt
+          ? `<span class="done-time-chip">✓ ${formatClock(stop.doneAt)}</span>`
+          : '';
+        return `
+          <div class="stop-card done">
+            <div class="stop-top">
+              <div class="stop-num done-num">✓</div>
+              <div class="stop-info">
+                <div class="stop-title-row">
+                  <span class="stop-title">${escapeHtml(stop.label || 'Sin nombre')}</span>
+                  ${doneTimeChip}
+                </div>
+                <div class="stop-addr">${escapeHtml(stop.address)}</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-act="undo" data-id="${stop.id}" title="Regresar a pendientes">↩️</button>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" data-act="undo" data-id="${stop.id}">↩️</button>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderClients() {
@@ -1670,7 +2907,7 @@
       );
       const list = document.getElementById('clients-list');
       if (!filtered.length) {
-        list.innerHTML = `<div class="empty">${state.clients.length ? 'No hay coincidencias.' : 'Aún no tienes clientas guardadas.<br/>Puedes agregarlas aquí o importar tu JSON desde Ajustes.'}</div>`;
+        list.innerHTML = `<div class="empty">${state.clients.length ? 'No hay coincidencias.' : 'Aún no tienes clientas guardadas.<br/>Agrégalas aquí o importa tu respaldo JSON desde Ajustes.'}</div>`;
         return;
       }
       list.innerHTML = filtered.map((c) => `
@@ -1681,29 +2918,39 @@
             ${c.phone ? `<div class="client-phone">📞 ${escapeHtml(c.phone)}</div>` : ''}
           </div>
           <div class="client-btns">
-            <button type="button" class="btn btn-primary btn-sm" data-cact="add" data-id="${c.id}">+ Ruta</button>
-            <button type="button" class="mini-icon-btn" data-cact="edit" data-id="${c.id}">✏️</button>
-            <button type="button" class="mini-icon-btn del" data-cact="del" data-id="${c.id}">🗑️</button>
+            <button type="button" class="btn btn-primary btn-sm" data-cact="add" data-id="${c.id}" style="width:100%;">+ Ruta</button>
+            <div class="client-mini-row">
+              <button type="button" class="mini-icon-btn" data-cact="locate" data-id="${c.id}" title="Ver pin en mapa">📍</button>
+              <button type="button" class="mini-icon-btn" data-cact="edit" data-id="${c.id}" title="Editar">✏️</button>
+              <button type="button" class="mini-icon-btn del" data-cact="del" data-id="${c.id}" title="Eliminar">🗑️</button>
+            </div>
           </div>
         </div>
       `).join('');
     }
 
+    function setInputIfIdle(id, val) {
+      const el = document.getElementById(id);
+      if (el && document.activeElement !== el) el.value = val;
+    }
+
     function renderSettings() {
-      document.getElementById('set-apikey').value = state.settings.apiKey || '';
+      setInputIfIdle('set-apikey', state.settings.apiKey || '');
       const homeInp = document.getElementById('set-home-input');
       const homeClear = document.getElementById('clear-home-input');
-      homeInp.value = state.settings.home ? state.settings.home.address : '';
-      syncClearBtn(homeInp, homeClear);
+      if (document.activeElement !== homeInp) {
+        homeInp.value = state.settings.home ? state.settings.home.address : '';
+        syncClearBtn(homeInp, homeClear);
+      }
 
       document.getElementById('home-status').textContent = state.settings.home
         ? `✅ Guardada (${Number(state.settings.home.lat).toFixed(4)}, ${Number(state.settings.home.lng).toFixed(4)})`
         : 'Aún no guardas tu dirección de casa.';
 
-      document.getElementById('set-country').value = state.settings.countryCode || '52';
-      document.getElementById('set-wa-buffer').value = state.settings.waBufferMin ?? 5;
-      document.getElementById('set-wa-now').value = state.settings.waTemplateNow || DEFAULT_WA_NOW;
-      document.getElementById('set-wa-sched').value = state.settings.waTemplateScheduled || DEFAULT_WA_SCHED;
+      setInputIfIdle('set-country', state.settings.countryCode || '52');
+      setInputIfIdle('set-wa-buffer', state.settings.waBufferMin ?? 5);
+      setInputIfIdle('set-wa-now', state.settings.waTemplateNow || DEFAULT_WA_NOW);
+      setInputIfIdle('set-wa-sched', state.settings.waTemplateScheduled || DEFAULT_WA_SCHED);
     }
 
     function renderAll() {
@@ -1717,7 +2964,10 @@
     function openModal(mode, item = null) {
       modalMode = mode;
       editingId = item ? item.id : null;
-      modalLoc = item ? { address: item.address, lat: item.lat, lng: item.lng } : null;
+      modalLoc = item ? { address: item.address, lat: Number(item.lat), lng: Number(item.lng) } : null;
+      modalOriginalLoc = modalLoc ? { ...modalLoc } : null;
+      modalLinkedClientId = null;
+      modalMatchingStopIds = [];
 
       const isClient = mode === 'add-client' || mode === 'edit-client';
       const titleMap = {
@@ -1729,7 +2979,43 @@
       document.getElementById('modal-title').textContent = titleMap[mode];
       document.getElementById('btn-save-modal').textContent = isClient ? 'Guardar clienta' : 'Guardar parada';
       document.getElementById('m-pos-wrap').style.display = isClient ? 'none' : 'block';
-      document.getElementById('m-save-client-wrap').style.display = mode === 'add-stop' ? 'flex' : 'none';
+
+      const syncWrap = document.getElementById('m-sync-wrap');
+      const syncCheck = document.getElementById('m-sync-check');
+      const syncLabel = document.getElementById('m-sync-label');
+
+      if (mode === 'add-stop') {
+        syncWrap.style.display = 'flex';
+        syncCheck.checked = true;
+        syncLabel.textContent = 'Guardar en directorio de clientas frecuentes';
+      } else if (mode === 'edit-stop') {
+        const linked = findLinkedClientForStop(item);
+        modalLinkedClientId = linked ? linked.id : null;
+        syncWrap.style.display = 'flex';
+        if (linked) {
+          syncCheck.checked = true;
+          syncLabel.textContent = 'Actualizar también en el directorio de clientas';
+        } else {
+          syncCheck.checked = false;
+          syncLabel.textContent = 'Guardar también en el directorio de clientas';
+        }
+      } else if (mode === 'edit-client') {
+        const matching = findPendingStopsForClient(item);
+        modalMatchingStopIds = matching.map((s) => s.id);
+        if (matching.length > 0) {
+          syncWrap.style.display = 'flex';
+          syncCheck.checked = true;
+          syncLabel.textContent = matching.length === 1
+            ? 'Actualizar también en la ruta pendiente de hoy'
+            : `Actualizar también en las ${matching.length} paradas pendientes de hoy`;
+        } else {
+          syncWrap.style.display = 'none';
+          syncCheck.checked = false;
+        }
+      } else {
+        syncWrap.style.display = 'none';
+        syncCheck.checked = false;
+      }
 
       const addrInp = document.getElementById('m-address');
       addrInp.value = item ? item.address : '';
@@ -1738,12 +3024,12 @@
       document.getElementById('m-label').value = item ? (item.label || '') : '';
       document.getElementById('m-phone').value = item ? (item.phone || '') : '';
       document.getElementById('m-fixed-pos').value = item?.fixedPos || 'auto';
-      document.getElementById('m-save-client').checked = true;
       document.getElementById('m-suggestions').classList.remove('show');
       document.getElementById('m-short-warn').classList.remove('show');
       document.getElementById('m-addr-status').textContent = modalLoc
         ? `✅ Ubicación lista (${Number(modalLoc.lat).toFixed(4)}, ${Number(modalLoc.lng).toFixed(4)})`
-        : 'Selecciona una sugerencia de la lista o pega coordenadas.';
+        : 'Pega un enlace de Google Maps/WhatsApp, busca una calle o ubica el pin en el mapa.';
+      updateModalPickerButton();
 
       document.getElementById('modal-backdrop').classList.add('open');
       setTimeout(() => addrInp.focus(), 120);
@@ -1755,14 +3041,7 @@
 
     /* ==================== EVENTOS ==================== */
     document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const view = btn.dataset.view;
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
-        document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${view}`));
-        if (view === 'route' && map) {
-          setTimeout(() => google.maps.event.trigger(map, 'resize'), 100);
-        }
-      });
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
 
     document.getElementById('btn-toggle-map').addEventListener('click', () => {
@@ -1770,14 +3049,22 @@
       const exp = wrap.classList.toggle('expanded');
       document.getElementById('btn-toggle-map').textContent = exp ? '↕️ Reducir mapa' : '↕️ Ampliar mapa';
       if (map && window.google) {
-        setTimeout(() => google.maps.event.trigger(map, 'resize'), 220);
+        setTimeout(() => {
+          google.maps.event.trigger(map, 'resize');
+          if (focusedPin) map.panTo({ lat: focusedPin.lat, lng: focusedPin.lng });
+        }, 220);
       }
+    });
+
+    document.getElementById('btn-fit-route').addEventListener('click', () => {
+      clearFocusedPin();
+      renderMap();
     });
 
     document.getElementById('mode-now').addEventListener('click', () => {
       state.planner.departureMode = 'now';
-      saveState();
       syncPlannerUI();
+      saveConfigPatch({ planner: state.planner });
     });
     document.getElementById('mode-sched').addEventListener('click', () => {
       state.planner.departureMode = 'scheduled';
@@ -1788,38 +3075,34 @@
         dtInput.value = toLocalDatetimeValue(d);
       }
       state.planner.scheduledIso = new Date(dtInput.value).toISOString();
-      saveState();
       syncPlannerUI();
+      saveConfigPatch({ planner: state.planner });
     });
     document.getElementById('departure-datetime').addEventListener('change', (e) => {
       if (e.target.value) {
         state.planner.scheduledIso = new Date(e.target.value).toISOString();
-        saveState();
+        saveConfigPatch({ planner: state.planner });
       }
     });
 
     document.getElementById('end-home').addEventListener('click', () => {
       state.planner.returnHome = true;
-      if (state.routeMeta) state.routeDirty = true;
-      saveState();
+      const dirty = Boolean(state.routeMeta);
+      state.routeDirty = dirty;
       renderRoute();
+      saveConfigPatch({ planner: state.planner, routeDirty: dirty });
     });
     document.getElementById('end-last').addEventListener('click', () => {
       state.planner.returnHome = false;
-      if (state.routeMeta) state.routeDirty = true;
-      saveState();
+      const dirty = Boolean(state.routeMeta);
+      state.routeDirty = dirty;
       renderRoute();
+      saveConfigPatch({ planner: state.planner, routeDirty: dirty });
     });
 
     document.querySelectorAll('#service-pills .pill-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.planner.serviceMin = Number(btn.dataset.min);
-        saveState();
-        if (state.routeMeta) {
-          recomputeTimingsFromStoredLegs();
-        } else {
-          syncPlannerUI();
-        }
+        persistServiceMinChange(Number(btn.dataset.min));
       });
     });
 
@@ -1827,64 +3110,106 @@
     document.getElementById('btn-gps-reopt').addEventListener('click', () => runRouteCalculation({ useGps: true, keepManualOrder: false }));
     document.getElementById('btn-recalc-order').addEventListener('click', () => runRouteCalculation({ useGps: false, keepManualOrder: true }));
 
-    document.getElementById('pending-list').addEventListener('click', (e) => {
+    document.getElementById('pending-list').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-act]');
       if (!btn) return;
       const { act, id } = btn.dataset;
       const stop = state.stops.find((s) => s.id === id);
       if (!stop) return;
 
-      if (act === 'up') movePendingStop(id, -1);
-      else if (act === 'down') movePendingStop(id, 1);
-      else if (act === 'edit') openModal('edit-stop', stop);
-      else if (act === 'del') {
+      if (act === 'up') {
+        await movePendingStop(id, -1);
+      } else if (act === 'down') {
+        await movePendingStop(id, 1);
+      } else if (act === 'edit') {
+        openModal('edit-stop', stop);
+      } else if (act === 'del') {
         if (!confirm(`¿Eliminar "${stop.label || stop.address}" de la ruta?`)) return;
-        state.stops = state.stops.filter((s) => s.id !== id);
-        state.routeDirty = true;
-        saveState();
-        renderRoute();
-        renderMap();
+        if (focusedPin?.stopId === id) clearFocusedPin();
+        try {
+          const batch = writeBatch(db);
+          batch.delete(userStopRef(id));
+          if (state.routeMeta) batch.set(userConfigRef(), { routeDirty: true, updatedAt: Date.now() }, { merge: true });
+          await batch.commit();
+        } catch (err) {
+          console.error(err);
+          toast(`⚠️ No se pudo eliminar (${err?.code || 'red'})`);
+        }
       } else if (act === 'call-empty') {
         toast('Esta parada no tiene teléfono. Edítala para agregarlo.');
       } else if (act === 'wa') {
         openWhatsApp(stop);
       } else if (act === 'done') {
-        stop.done = true;
-        stop.fixedPos = 'auto';
-        saveState();
-        renderRoute();
-        renderMap();
-        toast('✅ Entrega completada');
+        if (focusedPin?.stopId === id) clearFocusedPin();
+        btn.disabled = true;
+        const now = Date.now();
+        try {
+          await enableNetwork(db).catch(() => {});
+          const batch = writeBatch(db);
+          batch.set(userStopRef(id), {
+            done: true,
+            fixedPos: 'auto',
+            doneAt: now,
+            updatedAt: now
+          }, { merge: true });
+          batch.set(userConfigRef(), { lastDeliveryAt: now, updatedAt: now }, { merge: true });
+          await batch.commit();
+          toast('✅ Entrega completada y sincronizada');
+        } catch (err) {
+          console.error('Error marcando entrega:', err);
+          btn.disabled = false;
+          toast(`⚠️ No se pudo subir la entrega (${err?.code || 'revisa señal'})`);
+        }
       }
     });
 
-    document.getElementById('done-list').addEventListener('click', (e) => {
+    document.getElementById('done-list').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-act="undo"]');
       if (!btn) return;
-      const stop = state.stops.find((s) => s.id === btn.dataset.id);
-      if (!stop) return;
-      stop.done = false;
-      state.routeDirty = true;
-      saveState();
-      renderRoute();
-      renderMap();
+      const id = btn.dataset.id;
+      btn.disabled = true;
+      const now = Date.now();
+      try {
+        await enableNetwork(db).catch(() => {});
+        const batch = writeBatch(db);
+        batch.set(userStopRef(id), { done: false, doneAt: null, updatedAt: now }, { merge: true });
+        batch.set(userConfigRef(), {
+          ...(state.routeMeta ? { routeDirty: true } : {}),
+          lastDeliveryAt: now,
+          updatedAt: now
+        }, { merge: true });
+        await batch.commit();
+        toast('↩️ Parada devuelta a pendientes');
+      } catch (err) {
+        console.error('Error deshaciendo entrega:', err);
+        btn.disabled = false;
+        toast(`⚠️ No se pudo sincronizar (${err?.code || 'revisa señal'})`);
+      }
     });
 
-    document.getElementById('btn-clear-done').addEventListener('click', () => {
-      state.stops = state.stops.filter((s) => !s.done);
-      saveState();
-      renderRoute();
-      toast('Entregadas limpiadas');
+    document.getElementById('btn-clear-done').addEventListener('click', async () => {
+      const done = state.stops.filter((s) => s.done);
+      if (!done.length) return;
+      try {
+        const batch = writeBatch(db);
+        done.forEach((s) => batch.delete(userStopRef(s.id)));
+        batch.set(userConfigRef(), { lastDeliveryAt: Date.now(), updatedAt: Date.now() }, { merge: true });
+        await batch.commit();
+        toast('Entregadas limpiadas');
+      } catch (err) {
+        console.error(err);
+        toast('⚠️ Error al limpiar entregadas.');
+      }
     });
 
-    document.getElementById('btn-reset-route').addEventListener('click', () => {
-      if (!confirm('¿Vaciar todas las paradas de la ruta actual? Tu directorio de clientas no se borrará.')) return;
-      state.stops = [];
-      state.routeMeta = null;
-      state.routeDirty = false;
-      saveState();
-      renderRoute();
-      renderMap();
+    document.getElementById('btn-reset-route').addEventListener('click', async () => {
+      if (!confirm('¿Vaciar todas las paradas de la ruta actual en todos tus dispositivos? Tu directorio de clientas no se borrará.')) return;
+      clearFocusedPin();
+      const batch = writeBatch(db);
+      state.stops.forEach((s) => batch.delete(userStopRef(s.id)));
+      batch.set(userConfigRef(), { routeMeta: null, routeDirty: false, updatedAt: Date.now() }, { merge: true });
+      await batch.commit();
+      toast('Ruta vaciada');
     });
 
     document.getElementById('fab-add').addEventListener('click', () => openModal('add-stop'));
@@ -1894,77 +3219,231 @@
       if (e.target.id === 'modal-backdrop') closeModal();
     });
 
-    document.getElementById('btn-save-modal').addEventListener('click', () => {
+    document.getElementById('btn-save-modal').addEventListener('click', async () => {
       if (!modalLoc) {
-        toast('Selecciona una dirección de la lista o pega coordenadas válidas.');
+        toast('Selecciona una dirección, pega un enlace o ubica el pin en el mapa.');
         return;
       }
       const label = document.getElementById('m-label').value.trim() || modalLoc.address.split(',')[0];
       const phone = document.getElementById('m-phone').value.trim();
       const fixedPos = document.getElementById('m-fixed-pos').value;
+      const syncChecked = document.getElementById('m-sync-check').checked;
+      const now = Date.now();
+      const coordsChanged = !modalOriginalLoc ||
+        Math.abs(Number(modalLoc.lat) - Number(modalOriginalLoc.lat)) > 0.00001 ||
+        Math.abs(Number(modalLoc.lng) - Number(modalOriginalLoc.lng)) > 0.00001;
 
-      if (modalMode === 'add-stop') {
-        const newId = uid();
-        applyUniqueFixedPos(newId, fixedPos);
-        state.stops.unshift({
-          id: newId,
-          label,
-          phone,
-          address: modalLoc.address,
-          lat: modalLoc.lat,
-          lng: modalLoc.lng,
-          fixedPos,
-          done: false
-        });
-        if (document.getElementById('m-save-client').checked) {
-          const exists = state.clients.some((c) => c.address === modalLoc.address && c.label === label);
-          if (!exists) {
-            state.clients.unshift({
-              id: uid(), label, phone,
-              address: modalLoc.address, lat: modalLoc.lat, lng: modalLoc.lng
+      const saveBtn = document.getElementById('btn-save-modal');
+      saveBtn.disabled = true;
+
+      try {
+        if (modalMode === 'add-stop') {
+          const newStopId = uid();
+          const pending = state.stops.filter((s) => !s.done);
+          const minOrder = pending.length ? Math.min(...pending.map((s) => s.order ?? 0)) - 1 : 0;
+
+          let linkedClientId = null;
+          const batch = writeBatch(db);
+
+          if (fixedPos !== 'auto') {
+            pending.forEach((s) => {
+              if (s.fixedPos === fixedPos) {
+                batch.set(userStopRef(s.id), { fixedPos: 'auto', updatedAt: now }, { merge: true });
+              }
             });
           }
-        }
-        state.routeDirty = Boolean(state.routeMeta);
-        toast('✅ Parada agregada');
-      } else if (modalMode === 'edit-stop') {
-        const s = state.stops.find((x) => x.id === editingId);
-        if (s) {
-          applyUniqueFixedPos(s.id, fixedPos);
-          s.label = label;
-          s.phone = phone;
-          s.address = modalLoc.address;
-          s.lat = modalLoc.lat;
-          s.lng = modalLoc.lng;
-          s.fixedPos = fixedPos;
-          state.routeDirty = Boolean(state.routeMeta);
-          toast('✅ Parada actualizada');
-        }
-      } else if (modalMode === 'add-client') {
-        state.clients.unshift({
-          id: uid(), label, phone,
-          address: modalLoc.address, lat: modalLoc.lat, lng: modalLoc.lng
-        });
-        toast('✅ Clienta guardada');
-      } else if (modalMode === 'edit-client') {
-        const c = state.clients.find((x) => x.id === editingId);
-        if (c) {
-          c.label = label;
-          c.phone = phone;
-          c.address = modalLoc.address;
-          c.lat = modalLoc.lat;
-          c.lng = modalLoc.lng;
-          toast('✅ Clienta actualizada');
-        }
-      }
 
-      saveState();
-      closeModal();
-      renderAll();
+          if (syncChecked) {
+            const existing = state.clients.find((c) => c.address === modalLoc.address && c.label === label);
+            if (existing) {
+              linkedClientId = existing.id;
+            } else {
+              linkedClientId = uid();
+              batch.set(userClientRef(linkedClientId), stripUndefined({
+                label,
+                phone,
+                address: modalLoc.address,
+                lat: Number(modalLoc.lat),
+                lng: Number(modalLoc.lng),
+                createdAt: now,
+                updatedAt: now
+              }));
+            }
+          }
+
+          batch.set(userStopRef(newStopId), stripUndefined({
+            clientId: linkedClientId,
+            label,
+            phone,
+            address: modalLoc.address,
+            lat: Number(modalLoc.lat),
+            lng: Number(modalLoc.lng),
+            fixedPos,
+            done: false,
+            order: minOrder,
+            createdAt: now,
+            updatedAt: now
+          }));
+
+          if (state.routeMeta) {
+            batch.set(userConfigRef(), { routeDirty: true, updatedAt: now }, { merge: true });
+          }
+
+          focusedPin = {
+            lat: Number(modalLoc.lat),
+            lng: Number(modalLoc.lng),
+            label,
+            address: modalLoc.address,
+            stopId: newStopId
+          };
+
+          await batch.commit();
+          closeModal();
+          focusMapOnPin(focusedPin);
+          toast('✅ Parada guardada — confirma el pin en el mapa');
+        } else if (modalMode === 'edit-stop') {
+          const batch = writeBatch(db);
+          let finalClientId = modalLinkedClientId;
+
+          if (fixedPos !== 'auto') {
+            state.stops.forEach((s) => {
+              if (!s.done && s.id !== editingId && s.fixedPos === fixedPos) {
+                batch.set(userStopRef(s.id), { fixedPos: 'auto', updatedAt: now }, { merge: true });
+              }
+            });
+          }
+
+          if (syncChecked) {
+            if (finalClientId) {
+              batch.set(userClientRef(finalClientId), stripUndefined({
+                label,
+                phone,
+                address: modalLoc.address,
+                lat: Number(modalLoc.lat),
+                lng: Number(modalLoc.lng),
+                updatedAt: now
+              }), { merge: true });
+            } else {
+              finalClientId = uid();
+              batch.set(userClientRef(finalClientId), stripUndefined({
+                label,
+                phone,
+                address: modalLoc.address,
+                lat: Number(modalLoc.lat),
+                lng: Number(modalLoc.lng),
+                createdAt: now,
+                updatedAt: now
+              }));
+            }
+          }
+
+          batch.set(userStopRef(editingId), stripUndefined({
+            clientId: finalClientId,
+            label,
+            phone,
+            address: modalLoc.address,
+            lat: Number(modalLoc.lat),
+            lng: Number(modalLoc.lng),
+            fixedPos,
+            updatedAt: now
+          }), { merge: true });
+
+          if (state.routeMeta) {
+            batch.set(userConfigRef(), { routeDirty: true, updatedAt: now }, { merge: true });
+          }
+
+          if (coordsChanged) {
+            focusedPin = {
+              lat: Number(modalLoc.lat),
+              lng: Number(modalLoc.lng),
+              label,
+              address: modalLoc.address,
+              stopId: editingId
+            };
+          }
+
+          await batch.commit();
+          closeModal();
+          if (coordsChanged) focusMapOnPin(focusedPin);
+          toast(syncChecked ? '✅ Parada y directorio actualizados' : '✅ Parada actualizada');
+        } else if (modalMode === 'add-client') {
+          const newClientId = uid();
+          focusedPin = {
+            lat: Number(modalLoc.lat),
+            lng: Number(modalLoc.lng),
+            label,
+            address: modalLoc.address,
+            stopId: null
+          };
+
+          await setDoc(userClientRef(newClientId), stripUndefined({
+            label,
+            phone,
+            address: modalLoc.address,
+            lat: Number(modalLoc.lat),
+            lng: Number(modalLoc.lng),
+            createdAt: now,
+            updatedAt: now
+          }));
+
+          closeModal();
+          focusMapOnPin(focusedPin);
+          toast('✅ Clienta guardada — confirma su pin en el mapa');
+        } else if (modalMode === 'edit-client') {
+          const batch = writeBatch(db);
+          batch.set(userClientRef(editingId), stripUndefined({
+            label,
+            phone,
+            address: modalLoc.address,
+            lat: Number(modalLoc.lat),
+            lng: Number(modalLoc.lng),
+            updatedAt: now
+          }), { merge: true });
+
+          if (syncChecked && modalMatchingStopIds.length > 0) {
+            modalMatchingStopIds.forEach((sid) => {
+              batch.set(userStopRef(sid), stripUndefined({
+                clientId: editingId,
+                label,
+                phone,
+                address: modalLoc.address,
+                lat: Number(modalLoc.lat),
+                lng: Number(modalLoc.lng),
+                updatedAt: now
+              }), { merge: true });
+            });
+            if (coordsChanged && state.routeMeta) {
+              batch.set(userConfigRef(), { routeDirty: true, updatedAt: now }, { merge: true });
+            }
+          }
+
+          if (coordsChanged) {
+            focusedPin = {
+              lat: Number(modalLoc.lat),
+              lng: Number(modalLoc.lng),
+              label,
+              address: modalLoc.address,
+              stopId: modalMatchingStopIds[0] || null
+            };
+          }
+
+          await batch.commit();
+          closeModal();
+          if (coordsChanged) focusMapOnPin(focusedPin);
+          toast(syncChecked && modalMatchingStopIds.length > 0
+            ? '✅ Clienta y ruta actualizadas'
+            : '✅ Clienta actualizada');
+        }
+      } catch (err) {
+        console.error(err);
+        toast(`⚠️ Error al guardar en la nube (${err?.code || 'red'})`);
+      } finally {
+        saveBtn.disabled = false;
+      }
     });
 
     document.getElementById('client-search').addEventListener('input', renderClients);
-    document.getElementById('clients-list').addEventListener('click', (e) => {
+    document.getElementById('clients-list').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-cact]');
       if (!btn) return;
       const { cact, id } = btn.dataset;
@@ -1972,36 +3451,59 @@
       if (!c) return;
 
       if (cact === 'add') {
-        state.stops.push({
-          id: uid(),
+        const pending = state.stops.filter((s) => !s.done);
+        const maxOrder = pending.length ? Math.max(...pending.map((s) => s.order ?? 0)) + 1 : 0;
+        const now = Date.now();
+        clearFocusedPin();
+        const batch = writeBatch(db);
+        batch.set(userStopRef(uid()), stripUndefined({
+          clientId: c.id,
           label: c.label,
           phone: c.phone || '',
           address: c.address,
+          lat: Number(c.lat),
+          lng: Number(c.lng),
+          fixedPos: 'auto',
+          done: false,
+          order: maxOrder,
+          createdAt: now,
+          updatedAt: now
+        }));
+        if (state.routeMeta) {
+          batch.set(userConfigRef(), { routeDirty: true, updatedAt: now }, { merge: true });
+        }
+        await batch.commit();
+        toast(`➕ ${extractFirstName(c.label)} agregada a la ruta`);
+      } else if (cact === 'locate') {
+        focusMapOnPin({
           lat: c.lat,
           lng: c.lng,
-          fixedPos: 'auto',
-          done: false
+          label: c.label,
+          address: c.address,
+          stopId: null
         });
-        state.routeDirty = Boolean(state.routeMeta);
-        saveState();
-        renderRoute();
-        renderMap();
-        toast(`➕ ${extractFirstName(c.label)} agregada a la ruta`);
       } else if (cact === 'edit') {
         openModal('edit-client', c);
       } else if (cact === 'del') {
-        if (!confirm(`¿Eliminar a "${c.label}" del directorio?`)) return;
-        state.clients = state.clients.filter((x) => x.id !== id);
-        saveState();
-        renderClients();
+        if (!confirm(`¿Eliminar a "${c.label}" del directorio en todos tus dispositivos?`)) return;
+        await deleteDoc(userClientRef(id));
+        toast('Clienta eliminada');
       }
     });
 
-    document.getElementById('btn-save-apikey').addEventListener('click', () => {
-      state.settings.apiKey = document.getElementById('set-apikey').value.trim();
-      saveState();
-      toast('Clave guardada. Recargando mapa...');
-      setTimeout(() => location.reload(), 600);
+    // Ajustes
+    document.getElementById('btn-save-apikey').addEventListener('click', async () => {
+      const newKey = document.getElementById('set-apikey').value.trim();
+      const prevKey = state.settings.apiKey || '';
+      state.settings.apiKey = newKey;
+      await saveConfigPatch({ settings: state.settings });
+      if (prevKey && prevKey !== newKey && window.google?.maps) {
+        toast('Clave actualizada. Recargando mapa...');
+        setTimeout(() => location.reload(), 600);
+      } else {
+        toast('✅ Clave guardada en la nube');
+        loadGoogleMaps();
+      }
     });
 
     document.getElementById('btn-home-gps').addEventListener('click', async () => {
@@ -2010,28 +3512,27 @@
         const pos = await getCurrentPositionPromise();
         const address = await reverseGeocode(pos.lat, pos.lng);
         state.settings.home = { address, lat: pos.lat, lng: pos.lng };
-        saveState();
-        renderSettings();
-        renderMap();
-        toast('🏠 Casa guardada por GPS');
+        await saveConfigPatch({ settings: state.settings });
+        toast('🏠 Casa guardada en la nube');
       } catch (e) {
         toast(e.message);
       }
     });
 
-    document.getElementById('btn-save-prefs').addEventListener('click', () => {
+    document.getElementById('btn-save-prefs').addEventListener('click', async () => {
       state.settings.countryCode = document.getElementById('set-country').value.replace(/\D/g, '') || '52';
       state.settings.waBufferMin = Math.max(0, Math.min(60, parseInt(document.getElementById('set-wa-buffer').value, 10) || 0));
       state.settings.waTemplateNow = document.getElementById('set-wa-now').value.trim() || DEFAULT_WA_NOW;
       state.settings.waTemplateScheduled = document.getElementById('set-wa-sched').value.trim() || DEFAULT_WA_SCHED;
-      saveState();
-      toast('✅ Preferencias guardadas');
+      await saveConfigPatch({ settings: state.settings });
+      toast('✅ Preferencias sincronizadas');
     });
 
+    // Exportar / Importar JSON directo a la nube
     document.getElementById('btn-export-json').addEventListener('click', () => {
       const payload = {
         app: 'RutaGo',
-        version: 2,
+        version: 3,
         exportedAt: new Date().toISOString(),
         home: state.settings.home,
         clients: state.clients
@@ -2054,34 +3555,56 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const data = JSON.parse(reader.result);
           const rawClients = Array.isArray(data) ? data : (Array.isArray(data.clients) ? data.clients : []);
-          let added = 0;
-          rawClients.forEach((c) => {
+          const toAdd = [];
+          const now = Date.now();
+
+          rawClients.forEach((c, idx) => {
             if (!c || c.lat === undefined || c.lng === undefined) return;
             const label = c.label || c.name || 'Sin nombre';
-            const exists = state.clients.some((x) => x.address === c.address && x.label === label);
+            const address = c.address || `${c.lat}, ${c.lng}`;
+            const exists =
+              state.clients.some((x) => x.address === address && x.label === label) ||
+              toAdd.some((x) => x.address === address && x.label === label);
             if (!exists) {
-              state.clients.push({
-                id: c.id || uid(),
+              toAdd.push({
+                id: uid() + idx,
                 label,
                 phone: c.phone || '',
-                address: c.address || `${c.lat}, ${c.lng}`,
+                address,
                 lat: Number(c.lat),
-                lng: Number(c.lng)
+                lng: Number(c.lng),
+                createdAt: now - idx,
+                updatedAt: now
               });
-              added++;
             }
           });
-          if (!state.settings.home && data.home && data.home.lat !== undefined) {
-            state.settings.home = data.home;
+
+          for (let i = 0; i < toAdd.length; i += 400) {
+            const chunk = toAdd.slice(i, i + 400);
+            const batch = writeBatch(db);
+            chunk.forEach((c) => {
+              const { id, ...docData } = c;
+              batch.set(userClientRef(id), stripUndefined(docData));
+            });
+            await batch.commit();
           }
-          saveState();
-          renderAll();
-          toast(`📥 Importadas ${added} clientas nuevas`);
+
+          if (!state.settings.home && data.home && data.home.lat !== undefined) {
+            state.settings.home = {
+              address: data.home.address || `${data.home.lat}, ${data.home.lng}`,
+              lat: Number(data.home.lat),
+              lng: Number(data.home.lng)
+            };
+            await saveConfigPatch({ settings: state.settings });
+          }
+
+          toast(`☁️ Subidas ${toAdd.length} clientas nuevas a tu cuenta`);
         } catch (err) {
+          console.error(err);
           toast('El archivo JSON no es válido.');
         }
         e.target.value = '';
@@ -2091,9 +3614,10 @@
 
     bindClearButton('m-address', 'clear-m-address', () => {
       modalLoc = null;
+      updateModalPickerButton();
       document.getElementById('m-suggestions').classList.remove('show');
       document.getElementById('m-short-warn').classList.remove('show');
-      document.getElementById('m-addr-status').textContent = 'Selecciona una sugerencia de la lista o pega coordenadas.';
+      document.getElementById('m-addr-status').textContent = 'Pega un enlace de Google Maps/WhatsApp, busca una calle o ubica el pin en el mapa.';
     });
     bindClearButton('set-home-input', 'clear-home-input', () => {
       document.getElementById('home-suggestions').classList.remove('show');
@@ -2103,27 +3627,31 @@
     setupAddressInput(
       document.getElementById('m-address'),
       document.getElementById('m-suggestions'),
-      (loc) => {
+      (loc, source) => {
         modalLoc = loc;
+        updateModalPickerButton();
+        const tag = source === 'link'
+          ? 'Enlace resuelto'
+          : (source === 'pluscode' ? 'Plus Code ubicado' : 'Ubicación lista');
         document.getElementById('m-addr-status').textContent =
-          `✅ Ubicación lista (${Number(loc.lat).toFixed(4)}, ${Number(loc.lng).toFixed(4)})`;
+          `✅ ${tag} (${Number(loc.lat).toFixed(5)}, ${Number(loc.lng).toFixed(5)})`;
       },
       document.getElementById('m-short-warn'),
-      document.getElementById('clear-m-address')
+      document.getElementById('clear-m-address'),
+      document.getElementById('m-addr-status')
     );
 
     setupAddressInput(
       document.getElementById('set-home-input'),
       document.getElementById('home-suggestions'),
-      (loc) => {
+      async (loc) => {
         state.settings.home = loc;
-        saveState();
-        renderSettings();
-        renderMap();
-        toast('🏠 Dirección de casa guardada');
+        await saveConfigPatch({ settings: state.settings });
+        toast('🏠 Dirección de casa sincronizada');
       },
       null,
-      document.getElementById('clear-home-input')
+      document.getElementById('clear-home-input'),
+      document.getElementById('home-status')
     );
 
     /* ==================== ACTUALIZACIONES CONTROLADAS (PWA) ==================== */
@@ -2224,9 +3752,6 @@
         location.reload();
       });
     }
-
-    renderAll();
-    loadGoogleMaps();
   </script>
 </body>
 </html>
